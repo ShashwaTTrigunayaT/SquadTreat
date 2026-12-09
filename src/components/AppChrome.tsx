@@ -21,7 +21,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden pb-16 md:pb-0">
       <ShellHeader />
-      <main className="flex-1 min-w-0">{children}</main>
+      <main className="flex-1 min-w-0 min-h-[60vh] flex flex-col">{children}</main>
       <DemoDirectorBand />
       <ShellFooter />
       <MobileBottomNav />

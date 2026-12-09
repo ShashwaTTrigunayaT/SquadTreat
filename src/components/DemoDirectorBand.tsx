@@ -161,7 +161,7 @@ export function DemoDirectorBand() {
 
   return (
     <div className="border-t border-outline-variant bg-on-surface text-surface-container-lowest">
-      <div className="max-w-[1360px] mx-auto px-gutter-xl py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div className="max-w-[1600px] mx-auto px-gutter-xl py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-md">
           <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary">
             DEMO DIRECTOR
@@ -232,7 +232,7 @@ export function DemoDirectorBand() {
         </div>
       </div>
       {status && (
-        <div className="max-w-[1360px] mx-auto px-gutter-xl pb-gutter-xs">
+        <div className="max-w-[1600px] mx-auto px-gutter-xl pb-gutter-xs">
           <span className="font-mono text-mono-sm text-tertiary-container">{status}</span>
         </div>
       )}

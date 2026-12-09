@@ -199,7 +199,7 @@ export function DuelReplay({
           </h2>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <span className="font-mono text-mono-sm px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
             ~23.7m saved vs 27.7m survey avg
           </span>
@@ -252,7 +252,7 @@ export function DuelReplay({
           return (
             <div
               key={lane.key}
-              className={`rounded-2xl px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md border bg-surface-container-lowest shadow-sm transition ${
+              className={`rounded-2xl px-3 sm:px-gutter-lg py-2.5 sm:py-gutter-sm flex items-center justify-between gap-2 sm:gap-gutter-md border bg-surface-container-lowest shadow-sm transition ${
                 isWinner ? "border-[#FC8019] ring-1 ring-[#FC8019]/25" : "border-outline-variant"
               }`}
             >
@@ -279,7 +279,7 @@ export function DuelReplay({
                 <p className="font-mono text-mono-md text-on-surface tabular-nums font-semibold">
                   {(lane.ms / 1000).toFixed(2)}s
                 </p>
-                <div className="w-28 h-1.5 rounded-full bg-surface-container overflow-hidden mt-1">
+                <div className="w-20 sm:w-28 h-1.5 rounded-full bg-surface-container overflow-hidden mt-1">
                   <motion.div
                     className="h-full rounded-full"
                     style={{ backgroundColor: lane.accent }}
@@ -295,7 +295,7 @@ export function DuelReplay({
 
       {/* Full-Page Winding Dual-Lane Race Circuit */}
       <div
-        className="relative flex-1 min-h-0 rounded-3xl border border-outline-variant bg-surface-container-lowest overflow-hidden shadow-sm"
+        className="relative flex-1 min-h-[300px] sm:min-h-[380px] rounded-2xl sm:rounded-3xl border border-outline-variant bg-surface-container-lowest overflow-hidden shadow-sm"
         style={{
           backgroundImage:
             "radial-gradient(rgba(15,23,42,0.06) 1px, transparent 1px)",
@@ -377,23 +377,23 @@ export function DuelReplay({
           <circle cx="94" cy="49" r="1.8" fill="#0F766E" />
         </svg>
 
-        {/* Checkpoints along the top/bottom */}
-        <div className="absolute top-3 left-6 right-6 flex items-center justify-between pointer-events-none">
+        {/* Checkpoints along the top */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
           {CHECKPOINTS.map((cp) => {
             const reached = fProg >= cp.at || dProg >= cp.at;
             return (
               <div
                 key={cp.label}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 border text-[11px] font-label transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 border text-[10px] sm:text-[11px] font-label transition ${
                   reached
                     ? "bg-primary-tint border-[#FC8019]/40 text-[#FC8019]"
                     : "bg-surface/90 border-outline-variant text-on-surface-variant"
                 }`}
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[12px] sm:text-[14px]" aria-hidden="true">
                   {cp.icon}
                 </span>
-                {cp.label}
+                <span>{cp.label}</span>
               </div>
             );
           })}
@@ -402,12 +402,12 @@ export function DuelReplay({
         {/* Food Racer Marker */}
         <motion.div
           className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
-          animate={{ left: `${foodPos.x}%`, top: `${foodPos.y}%` }}
+          animate={{ left: `${Math.min(88, Math.max(12, foodPos.x))}%`, top: `${foodPos.y}%` }}
           transition={{ type: "spring", stiffness: 75, damping: 18 }}
         >
-          <div className="flex items-center gap-2 rounded-full bg-[#FC8019] text-white px-3 py-1.5 shadow-lg border-2 border-white">
-            <span className="w-2 h-2 rounded-full bg-white" />
-            <span className="font-label text-xs font-semibold whitespace-nowrap">
+          <div className="flex items-center gap-1.5 rounded-full bg-[#FC8019] text-white px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg border-2 border-white">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white" />
+            <span className="font-label text-[10px] sm:text-xs font-semibold whitespace-nowrap">
               Food · {Math.round(fProg * 100)}%
             </span>
           </div>
@@ -416,18 +416,18 @@ export function DuelReplay({
         {/* Dineout Racer Marker */}
         <motion.div
           className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
-          animate={{ left: `${dinePos.x}%`, top: `${dinePos.y}%` }}
+          animate={{ left: `${Math.min(88, Math.max(12, dinePos.x))}%`, top: `${dinePos.y}%` }}
           transition={{ type: "spring", stiffness: 75, damping: 18 }}
         >
-          <div className="flex items-center gap-2 rounded-full bg-[#5D3FD3] text-white px-3 py-1.5 shadow-lg border-2 border-white">
-            <span className="w-2 h-2 rounded-full bg-white" />
-            <span className="font-label text-xs font-semibold whitespace-nowrap">
+          <div className="flex items-center gap-1.5 rounded-full bg-[#5D3FD3] text-white px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg border-2 border-white">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white" />
+            <span className="font-label text-[10px] sm:text-xs font-semibold whitespace-nowrap">
               Dineout · {Math.round(dProg * 100)}%
             </span>
           </div>
         </motion.div>
 
-        {/* Chosen Option Reveal Overlay when Race Finishes */}
+        {/* Desktop Overlay inside circuit */}
         <AnimatePresence>
           {done && chosenOption && (
             <motion.div
@@ -435,7 +435,7 @@ export function DuelReplay({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ type: "spring", stiffness: 120, damping: 18 }}
-              className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[520px] max-w-[92%] rounded-2xl border-2 border-[#FC8019] bg-surface-container-lowest/95 backdrop-blur-md p-4 shadow-xl flex items-center justify-between gap-4"
+              className="hidden sm:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[520px] max-w-[92%] rounded-2xl border-2 border-[#FC8019] bg-surface-container-lowest/95 backdrop-blur-md p-4 shadow-xl items-center justify-between gap-4"
             >
               <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[#FC8019] font-semibold">
@@ -467,6 +467,38 @@ export function DuelReplay({
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile Chosen Option Card below circuit so it never clips or covers the map */}
+      {done && chosenOption && (
+        <div className="sm:hidden shrink-0 rounded-2xl border-2 border-[#FC8019] bg-surface-container-lowest p-3 shadow-md flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#FC8019] font-semibold">
+              Top Recommended Treat
+            </span>
+            <p className="font-headline text-base text-on-surface truncate">
+              {chosenOption.restaurantName}
+            </p>
+            <p className="font-body text-xs text-on-surface-variant truncate">
+              {chosenOption.locality} · Save ₹{chosenOption.savingsTotalInr}
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="font-mono text-base font-bold text-on-surface tabular-nums">
+              ₹{chosenOption.avgPerHeadInr}
+              <span className="text-[11px] font-normal text-on-surface-variant">/head</span>
+            </p>
+            {onComplete && (
+              <button
+                type="button"
+                onClick={onComplete}
+                className="mt-1 rounded-full bg-[#FC8019] text-white px-3 py-1 text-xs font-label font-semibold"
+              >
+                View →
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -17,7 +17,7 @@ const SERVER_URLS: Record<McpServerName, string> = {
   DINEOUT: process.env.SWIGGY_DINEOUT_MCP_URL ?? "https://mcp.swiggy.com/dineout",
 };
 
-const CALL_GAP_MS = 1500;
+const CALL_GAP_MS = 400;
 const DEFAULT_429_COOLDOWN_MS = 30_000;
 
 export function isReplayMode(): boolean {
@@ -96,11 +96,18 @@ export function getFileAuthProvider(
 }
 
 async function connectClient(server: McpServerName, userId: string): Promise<Client> {
+  const authProvider = getFileAuthProvider(server, userId);
+  const existingTokens = await authProvider.tokens();
+  if (!existingTokens?.access_token) {
+    throw new UnauthorizedError(
+      `Swiggy ${server} MCP requires OAuth. Open /api/mcp/auth?server=${server.toLowerCase()} to authorize.`
+    );
+  }
+
   const client = new Client(
     { name: "squadtreat", version: "0.1.0" },
     { capabilities: {} }
   );
-  const authProvider = getFileAuthProvider(server, userId);
   const transport = new StreamableHTTPClientTransport(
     new URL(SERVER_URLS[server]),
     { authProvider }
@@ -349,13 +356,16 @@ export class McpRateLimitError extends Error {
 function runSerialized<T>(fn: () => Promise<T>): Promise<T> {
   const prev = (store.__squadtreatLiveQueue ?? Promise.resolve()) as Promise<unknown>;
   const result = prev.then(fn, fn);
-  // keep the chain alive; enforce a gap after every call
+  // Enforce a gap after live calls that succeeded; skip delay when fast-failing locally (unauth / 429 cooldown).
   store.__squadtreatLiveQueue = result.then(
     async () => {
       store.__squadtreatLastCallAt = Date.now();
       await delay(CALL_GAP_MS);
     },
-    async () => {
+    async (err) => {
+      if (err instanceof UnauthorizedError || err instanceof McpRateLimitError) {
+        return;
+      }
       store.__squadtreatLastCallAt = Date.now();
       await delay(CALL_GAP_MS);
     }

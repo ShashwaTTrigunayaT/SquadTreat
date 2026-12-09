@@ -131,7 +131,7 @@ export function ConfirmPanel({
 
   if (!winner) {
     return (
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg">
         <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg text-center">
           <p className="font-title text-title-md text-on-surface">No treat option to execute yet.</p>
           <Link href={`/treat/${room.id}`} className="mt-gutter-md inline-flex font-label text-label-sm text-primary">
@@ -151,11 +151,11 @@ export function ConfirmPanel({
       : pickVenuePhoto(winner.restaurantName);
 
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <StageStepper room={room} activeStep={4} />
       <section className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden divide-y divide-outline-variant">
         <div className="flex flex-col">
-          <div className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
             <div className="flex items-center gap-gutter-md">
               <img
                 src={winnerPhoto}
@@ -181,7 +181,7 @@ export function ConfirmPanel({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant border-t border-outline-variant bg-surface-container-low/40">
-            <div className="px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div className="px-3 sm:px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-tertiary">
                 Execution · {winner.channel === "DINEOUT" ? "Swiggy Dineout" : "Swiggy Food"}
               </span>
@@ -192,7 +192,7 @@ export function ConfirmPanel({
                 {winner.slotOrEta} · {winnerVotes} vote{winnerVotes === 1 ? "" : "s"} · No paid order placed
               </span>
             </div>
-            <div className="px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <div className="px-3 sm:px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-secondary">Rewards applied</span>
               <span className="font-title text-title-md text-on-surface">
                 {winner.appliedOfferLabel}

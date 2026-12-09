@@ -10,7 +10,7 @@ export function RaceView({ room }: { room: TreatRoom }) {
   const dineoutTraces = (room.traces ?? []).filter((t) => t.server === "DINEOUT");
 
   return (
-    <main className="h-screen w-screen overflow-hidden px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm bg-surface text-on-surface">
+    <main className="min-h-[100dvh] lg:h-[100dvh] w-full lg:overflow-hidden px-2 sm:px-gutter-lg py-gutter-sm sm:py-gutter-md flex flex-col gap-gutter-sm bg-surface text-on-surface">
       <div className="flex-1 min-h-0 w-full max-w-7xl mx-auto flex flex-col">
         <DuelReplay
           foodTraces={foodTraces}

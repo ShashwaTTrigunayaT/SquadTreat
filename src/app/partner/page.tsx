@@ -60,7 +60,7 @@ export default async function PartnerPage() {
     { label: "Average party size", value: String(stats.avgPartySize), note: "From stored rooms", noteTone: "text-on-surface-variant", valueTone: "text-on-surface" },
   ];
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-secondary">

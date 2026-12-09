@@ -10,7 +10,7 @@ export default async function OrdersPage() {
   const usedOrderPhotos = new Set<string>();
 
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-primary">ORDERS · TREAT HISTORY</span>
@@ -74,13 +74,23 @@ export default async function OrdersPage() {
                   key={room.id}
                   className="rounded-2xl border border-outline-variant bg-surface-container-low/40 overflow-hidden flex flex-col justify-between transition hover:-translate-y-0.5 hover:border-primary"
                 >
-                  <div className="flex gap-4 p-4">
+                  <div className="relative flex gap-4 p-4">
+                    <img
+                      src={pickVenuePhoto(photoName, usedOrderPhotos)}
+                      alt=""
+                      aria-hidden="true"
+                      className="sm:hidden absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="sm:hidden absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/65 to-slate-950/45"
+                    />
                     <img
                       src={pickVenuePhoto(photoName, usedOrderPhotos)}
                       alt={photoName}
-                      className="w-24 h-24 shrink-0 rounded-xl object-cover border border-outline-variant bg-surface-container"
+                      className="hidden sm:block w-24 h-24 shrink-0 rounded-xl object-cover border border-outline-variant bg-surface-container"
                     />
-                    <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+                    <div className="relative z-10 min-w-0 flex-1 flex flex-col justify-between gap-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-primary text-on-primary">
                           {room.id}
@@ -91,16 +101,16 @@ export default async function OrdersPage() {
                       </div>
 
                       <div>
-                        <h3 className="font-title text-title-md text-on-surface truncate">
+                        <h3 className="font-title text-title-md text-white sm:text-on-surface truncate">
                           {room.brief?.occasion ?? "Campus"} · {bestOption?.restaurantName ?? room.brief?.vibe ?? "Treat"}
                         </h3>
-                        <p className="font-body text-xs text-on-surface-variant truncate">
+                        <p className="font-body text-xs text-slate-200 sm:text-on-surface-variant truncate">
                           {room.brief?.campusAnchor ?? "NIT Raipur"} · {room.brief?.totalGuests ?? 0} guests · {verified}/{totalMembers} verified
                         </p>
                       </div>
 
                       {bestOption && (
-                        <p className="font-mono text-xs text-tertiary">
+                        <p className="font-mono text-xs text-emerald-300 sm:text-tertiary">
                           Best: ₹{bestOption.avgPerHeadInr}/head · {bestOption.channel === "DINEOUT" ? "Dineout" : "Delivery"}
                         </p>
                       )}
@@ -163,13 +173,23 @@ export default async function OrdersPage() {
                 key={o.orderId}
                 className="rounded-2xl border border-outline-variant bg-surface-container-low/40 overflow-hidden flex flex-col justify-between transition hover:-translate-y-0.5 hover:border-secondary"
               >
-                <div className="flex gap-4 p-4">
+                <div className="relative flex gap-4 p-4">
+                  <img
+                    src={pickVenuePhoto(o.restaurantName, usedOrderPhotos)}
+                    alt=""
+                    aria-hidden="true"
+                    className="sm:hidden absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/65 to-slate-950/45"
+                  />
                   <img
                     src={pickVenuePhoto(o.restaurantName, usedOrderPhotos)}
                     alt={o.restaurantName}
-                    className="w-24 h-24 shrink-0 rounded-xl object-cover border border-outline-variant bg-surface-container"
+                    className="hidden sm:block w-24 h-24 shrink-0 rounded-xl object-cover border border-outline-variant bg-surface-container"
                   />
-                  <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+                  <div className="relative z-10 min-w-0 flex-1 flex flex-col justify-between gap-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
                         #{o.orderId}

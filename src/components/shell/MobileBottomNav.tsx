@@ -6,7 +6,7 @@ import { Home, Users, Tag, Receipt, MapPin } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/squad", label: "Squad", icon: Users },
+  { href: "/studio", label: "Studio", icon: Users },
   { href: "/offers", label: "Offers", icon: Tag },
   { href: "/orders", label: "Orders", icon: Receipt },
   { href: "/simulator", label: "3D Sim", icon: MapPin },

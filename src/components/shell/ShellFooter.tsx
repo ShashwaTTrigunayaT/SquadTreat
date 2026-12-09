@@ -34,7 +34,7 @@ export function ShellFooter() {
 
   return (
     <footer className="bg-surface-container-lowest border-t-2 border-t-primary/30 mt-auto">
-      <div className="max-w-[1360px] mx-auto px-gutter-xl py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-xl py-gutter-lg sm:py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
         <div className="md:col-span-5 flex flex-col gap-3">
           <Link href="/" className="flex items-center gap-gutter-sm w-fit group">
             <span className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm shadow-primary/25 group-hover:scale-105 transition-transform">
@@ -132,7 +132,7 @@ export function ShellFooter() {
       </div>
 
       <div className="border-t border-outline-variant/60 bg-surface-container-low/50">
-        <div className="max-w-[1360px] mx-auto px-gutter-xl py-3 flex flex-wrap items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-xl py-3 flex flex-wrap items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
           <span>NIT Raipur · Swiggy Food for Thought 2.0</span>
           <span className="font-mono text-mono-sm text-on-surface-variant/80">
             @nitrr.ac.in OTP · Swiggy MCP

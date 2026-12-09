@@ -345,6 +345,7 @@ export default function SimMap({
       pitch: PITCH,
       bearing: BEARING,
       maxPitch: 85,
+      attributionControl: false,
     });
 
     map.addControl(

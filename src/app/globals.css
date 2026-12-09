@@ -6,9 +6,12 @@
   color-scheme: light;
 }
 
+html,
 body {
   @apply text-on-surface antialiased;
   background: #f7f7f8;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 * {

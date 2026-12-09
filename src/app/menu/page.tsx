@@ -29,7 +29,7 @@ export default async function MenuPage() {
   const prebookedPct = Math.max(0, 100 - walkInPct - delPct);
 
   return (
-    <div className="flex-1 w-full max-w-[1360px] mx-auto px-gutter-xl py-gutter-lg space-y-8">
+    <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg space-y-8">
       <div className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-tint px-gutter-md py-gutter-xs font-label text-label-sm text-on-primary-tint">
           Menu &amp; Flavors · Survey Budget ₹{survey.avgSpendPerHead}/head

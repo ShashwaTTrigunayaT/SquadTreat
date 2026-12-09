@@ -34,7 +34,7 @@ export default function SimulatorPage() {
   const [surveyDefaults, setSurveyDefaults] = useState<Assumptions | null>(null);
   const [assumptions, setAssumptions] = useState(ASSUMPTION_DEFAULTS);
   const [policy, setPolicy] = useState<"OFF" | "ON">("OFF");
-  const [currentTime, setCurrentTime] = useState(120); // start at 20:00 so night flows are immediately visible
+  const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [showCounters, setShowCounters] = useState(false);
   const [showAssumptions, setShowAssumptions] = useState(false);
@@ -107,7 +107,7 @@ export default function SimulatorPage() {
   }, [venues]);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#090d16]">
+    <main className="relative w-screen h-[100dvh] overflow-hidden bg-[#090d16]">
       {/* Full-viewport 3D Night Map */}
       <div className="absolute inset-0">
         <SimMap
@@ -122,7 +122,7 @@ export default function SimulatorPage() {
 
       {/* Top-Left HUD: Hover-to-open Dropdown Card */}
       <div
-        className="absolute top-4 left-4 z-20 flex flex-col max-w-[360px]"
+        className="absolute top-2 left-2 right-2 sm:right-auto sm:top-4 sm:left-4 z-20 flex flex-col sm:max-w-[360px]"
         onMouseEnter={() => setLeftCardOpen(true)}
         onMouseLeave={() => setLeftCardOpen(false)}
       >
@@ -255,7 +255,7 @@ export default function SimulatorPage() {
       </div>
 
       {/* Top-Right HUD: Collapsible Live Counters */}
-      <div className="absolute top-4 right-4 z-20 flex flex-col items-end gap-2 max-w-[380px]">
+      <div className="absolute top-16 right-2 sm:top-4 sm:right-4 z-20 flex flex-col items-end gap-2 max-w-[calc(100vw-16px)] sm:max-w-[380px]">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -281,7 +281,7 @@ export default function SimulatorPage() {
       </div>
 
       {/* Bottom-Center HUD: Hover-Expanding Timeline Play/Pause Pill */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex justify-center max-w-[94vw]">
+      <div className="absolute bottom-8 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex justify-center max-w-[94vw]">
         <SimControls
           playing={playing}
           onPlayPause={() => setPlaying((p) => !p)}

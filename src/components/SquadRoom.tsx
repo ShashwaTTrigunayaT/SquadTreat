@@ -284,7 +284,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
   if (!me) {
     const verifyPct = Math.min(100, Math.round((verified / Math.max(1, totalGuests)) * 100));
     return (
-      <main className="flex-1 max-w-[1120px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+      <main className="flex-1 max-w-[1120px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
         <StageStepper room={room} activeStep={3} />
 
         <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
@@ -411,7 +411,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
 
           {/* Right pane: Identity + @nitrr.ac.in OTP Form */}
           <div className="lg:col-span-7 flex flex-col bg-surface-container-lowest">
-            <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex items-center justify-between gap-gutter-sm">
+            <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-sm">
               <div>
                 <h2 className="font-headline text-headline-md text-on-primary">
                   Join the treat squad
@@ -621,13 +621,13 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
   );
 
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <StageStepper room={room} activeStep={3} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
         {/* Left 7 cols: Squad Roster + Settlement */}
         <section className="lg:col-span-7 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden flex flex-col">
-          <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
+          <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
             <div className="flex items-center gap-gutter-sm">
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                 groups
@@ -655,7 +655,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
           </header>
 
           {/* Compact Student Rewards Unlock bar */}
-          <div className="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container-low/50 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="px-3 sm:px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container-low/50 flex flex-wrap items-center justify-between gap-gutter-md">
             <div className="flex items-center gap-gutter-sm">
               <span className="font-mono text-mono-md text-tertiary tabular-nums">
                 {verified}/{totalGuests} Verified
@@ -675,7 +675,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
           </div>
 
           {/* Member cards grid */}
-          <div className="p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div className="p-3 sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             {room.members.map((member) => {
               const pending = !member.isStudentRewardsVerified;
               const hostel = hostelIds.has(member.id);
@@ -769,7 +769,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
           </div>
 
           {/* Settlement mode */}
-          <div className="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low/60 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="px-3 sm:px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low/60 flex flex-wrap items-center justify-between gap-gutter-md">
             <div>
               <p className="font-label text-label-md text-on-surface">
                 Settlement · {room.brief.splitMode === "HOST_CAPPED" ? "Host capped" : "Dutch split"}
@@ -831,7 +831,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
         <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
           {/* Card 1: Interactive Vote Tally */}
           <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
-            <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex items-center justify-between gap-gutter-sm">
+            <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                   how_to_vote
@@ -913,7 +913,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
 
           {/* Card 2: Your Profile & @nitrr.ac.in Verification */}
           <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
-            <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex items-center justify-between gap-gutter-sm">
+            <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-2">
                 <span className="text-xl">{me.avatar ?? "🙂"}</span>
                 <h2 className="font-headline text-headline-md text-on-primary">
@@ -963,7 +963,7 @@ export function SquadRoom({ initialRoom }: { initialRoom: TreatRoom }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-10 gap-1">
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
                 {AVATARS.map((option) => (
                   <button
                     key={option}

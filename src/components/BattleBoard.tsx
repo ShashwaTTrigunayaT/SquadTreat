@@ -75,7 +75,7 @@ function OptionCard({
           </span>
         </div>
       </div>
-      <div className="px-gutter-lg flex flex-col gap-gutter-md">
+      <div className="px-3 sm:px-gutter-lg flex flex-col gap-gutter-md">
         <header className="flex items-start justify-between gap-gutter-sm">
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex flex-wrap items-center gap-gutter-xs">
@@ -152,7 +152,7 @@ function OptionCard({
         )}
       </div>
 
-      <footer className="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+      <footer className="px-3 sm:px-gutter-lg pb-4 sm:pb-gutter-lg pt-3 sm:pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
         <span className="font-mono text-mono-md text-on-surface tabular-nums">
           {inr(option.netTotalInr)} total
           <span className="ml-2 font-mono text-mono-sm text-on-surface-variant">
@@ -197,17 +197,17 @@ function XRaySwimlane({
 }) {
   const total = traces.reduce((sum, trace) => sum + trace.durationMs, 0);
   return (
-    <div className="p-gutter-lg flex flex-col gap-gutter-sm">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-gutter-lg flex flex-col gap-gutter-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-gutter-sm">
-          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: dotColor }} />
+          <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
           <span className="font-label text-label-lg text-on-surface">{label}</span>
         </div>
         <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
           {traces.length} calls · {total}ms
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-gutter-sm">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-gutter-sm">
         {traces.length === 0 && (
           <span className="font-mono text-mono-sm text-on-surface-variant">No calls recorded</span>
         )}
@@ -216,7 +216,7 @@ function XRaySwimlane({
             key={`${trace.id}-${trace.status}-${index}`}
             type="button"
             onClick={() => onSelect(trace.id)}
-            className={`px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm ${
+            className={`px-2.5 py-1 sm:px-gutter-sm sm:py-gutter-xs rounded-full font-mono text-[11px] sm:text-mono-sm ${
               selectedId === trace.id
                 ? "bg-primary-tint border border-primary text-on-primary-tint"
                 : "bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary"
@@ -303,7 +303,7 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
   }
 
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <StageStepper room={room} activeStep={2} />
       <section className="flex flex-wrap items-end justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-xs">
@@ -313,27 +313,27 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
           <h1 className="font-headline text-headline-lg text-on-surface">
             {room.brief.occasion} treat for {room.brief.totalGuests} at {room.brief.campusAnchor}
           </h1>
-          <p className="font-body text-body-sm text-on-surface-variant">
-            localhost:3000/treat/{room.id} · Recorded latency: Dineout{" "}
+          <p className="font-body text-body-sm text-on-surface-variant break-words">
+            /treat/{room.id} · Recorded latency: Dineout{" "}
             {room.parallelRace?.dineoutMs ? `${room.parallelRace.dineoutMs}ms` : "n/a"} · Food{" "}
             {room.parallelRace?.foodMs ? `${room.parallelRace.foodMs}ms` : "n/a"} · Student Rewards{" "}
             {verified} of {room.brief.totalGuests}
           </p>
         </div>
 
-        <div className="flex items-center gap-gutter-md">
-          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-md shadow-sm">
-            <div className="flex flex-col">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-gutter-md">
+          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant px-3 sm:px-gutter-md py-gutter-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-gutter-md shadow-sm w-full sm:w-auto">
+            <div className="flex flex-col min-w-0">
               <span className="font-label text-label-sm text-on-surface-variant">
                 {verified} of {room.brief.totalGuests} verified · @nitrr.ac.in OTP
               </span>
-              <div className="flex items-center gap-gutter-sm">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm">
                 <span className="font-mono text-mono-sm text-on-surface-variant">1-4 Starter</span>
                 <span className="font-mono text-mono-sm text-tertiary">5-6 Squad bonus</span>
                 <span className="font-mono text-mono-sm text-on-surface-variant">7-8 Full squad</span>
               </div>
             </div>
-            <div className="w-24 h-2.5 rounded-full bg-surface-container overflow-hidden">
+            <div className="w-24 h-2.5 rounded-full bg-surface-container overflow-hidden shrink-0">
               <div
                 className="h-full rounded-full bg-tertiary"
                 style={{
@@ -392,15 +392,15 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
       <TreatCopilotBar treatId={room.id} />
 
       <section className="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden divide-y divide-outline-variant">
-        <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+        <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm min-w-0">
+            <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">
               lan
             </span>
             <h2 className="font-title text-title-md text-on-primary">
               MCP X-Ray HUD · Parallel Race Trace
             </h2>
-            <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-on-surface">
+            <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-surface-container-lowest text-on-surface">
               {traces.length} recorded traces
               {room.parallelRace?.totalMs ? ` · ${room.parallelRace.totalMs}ms wall time` : ""}
             </span>
@@ -428,7 +428,7 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
             />
           </div>
 
-          <div className="lg:col-span-5 p-gutter-lg bg-on-surface text-surface-container-lowest flex flex-col gap-gutter-xs">
+          <div className="lg:col-span-5 min-w-0 p-3 sm:p-gutter-lg bg-on-surface text-surface-container-lowest flex flex-col gap-gutter-xs">
             <div className="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-surface-container-high/20">
               <span className="font-mono text-mono-sm text-secondary-container">
                 {selectedTrace ? `${selectedTrace.tool} · ${selectedTrace.durationMs}ms` : "no trace selected"}
@@ -454,7 +454,7 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-gutter-md bg-surface-container-lowest rounded-lg border border-outline-variant px-gutter-lg py-gutter-md">
+      <section className="flex flex-wrap items-center justify-between gap-gutter-md bg-surface-container-lowest rounded-lg border border-outline-variant px-3 sm:px-gutter-lg py-gutter-md">
         <div>
           <p className="font-title text-title-md text-on-surface">
             {executed ? "This squad's treat is locked in." : "Share the room link and let the squad decide."}

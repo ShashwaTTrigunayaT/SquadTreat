@@ -120,7 +120,7 @@ export function TreatStudio() {
   }
 
   return (
-    <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-primary">STEP 1 · STUDIO · NIT RAIPUR</span>
@@ -139,7 +139,7 @@ export function TreatStudio() {
 
       <section className="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden flex flex-col">
         <div className="grid grid-cols-1 lg:grid-cols-12 bg-primary text-on-primary border-b border-primary lg:divide-x divide-on-primary/20">
-          <header className="lg:col-span-8 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+          <header className="lg:col-span-8 px-3 sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
             <label htmlFor="treat-prompt" className="font-headline text-headline-md text-on-primary">
               Describe the treat
             </label>
@@ -147,7 +147,7 @@ export function TreatStudio() {
               Natural-language brief
             </span>
           </header>
-          <header className="lg:col-span-4 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm border-t lg:border-t-0 border-on-primary/20">
+          <header className="lg:col-span-4 px-3 sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm border-t lg:border-t-0 border-on-primary/20">
             <h2 className="font-headline text-headline-md text-on-primary">Race manifest</h2>
             <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-secondary">
               31 MCP tools
@@ -183,7 +183,7 @@ export function TreatStudio() {
               </div>
             </div>
 
-            <div className="p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            <div className="p-3 sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 <label htmlFor="host-name" className="font-label text-label-sm text-on-surface-variant">
                   Host name
@@ -230,7 +230,7 @@ export function TreatStudio() {
                     className="w-32 accent-[#047857]"
                   />
                 </div>
-                <div className="grid grid-cols-8 rounded-md overflow-hidden border border-outline-variant min-h-10">
+                <div className="grid grid-cols-4 sm:grid-cols-8 rounded-md overflow-hidden border border-outline-variant min-h-10">
                   {vegCount > 0 && (
                     <div
                       className="bg-tertiary text-on-tertiary flex items-center justify-center font-label text-label-sm"

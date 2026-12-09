@@ -123,7 +123,7 @@ export async function SquadTreatLanding() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/95 to-surface/40" />
 
-        <div className="relative w-full max-w-[1360px] mx-auto px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div className="relative w-full max-w-[1600px] mx-auto px-2.5 sm:px-gutter-xl py-6 sm:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
             <div className="inline-flex w-fit items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm">
               <span className="w-2 h-2 rounded-full bg-primary-container" />
@@ -190,7 +190,7 @@ export async function SquadTreatLanding() {
 
                 <div className="rounded-md border border-outline-variant divide-y divide-outline-variant overflow-hidden">
                   <div className="px-gutter-md py-gutter-sm bg-secondary-container/70 flex items-center justify-between gap-gutter-sm">
-                    <div className="flex items-center gap-gutter-sm">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm">
                       <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
                       <div className="flex flex-col">
                         <span className="font-label text-label-sm text-on-secondary-container">
@@ -209,7 +209,7 @@ export async function SquadTreatLanding() {
                     </div>
                   </div>
                   <div className="px-gutter-md py-gutter-sm bg-surface-container-lowest flex items-center justify-between gap-gutter-sm">
-                    <div className="flex items-center gap-gutter-sm">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm">
                       <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />
                       <div className="flex flex-col">
                         <span className="font-label text-label-sm text-on-surface">
@@ -262,7 +262,7 @@ export async function SquadTreatLanding() {
           </div>
         </div>
 
-        <div className="relative w-full max-w-[1360px] mx-auto px-gutter-xl pb-gutter-lg flex justify-center">
+        <div className="relative w-full max-w-[1600px] mx-auto px-2.5 sm:px-gutter-xl pb-gutter-lg flex justify-center">
           <a
             href="#explore"
             className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest/90 border border-outline-variant shadow-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface"
@@ -277,7 +277,7 @@ export async function SquadTreatLanding() {
 
       <main
         id="explore"
-        className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl"
+        className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-xl flex flex-col gap-gutter-lg sm:gap-gutter-xl"
       >
         <section className="bg-surface-container-lowest rounded-lg border border-outline-variant px-gutter-lg py-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-lg divide-y md:divide-y-0 md:divide-x divide-outline-variant">
           {FLOW_STEPS.map((step, index) => (
@@ -306,7 +306,7 @@ export async function SquadTreatLanding() {
 
         <section className="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden flex flex-col">
           <div className="grid grid-cols-1 lg:grid-cols-12 bg-primary text-on-primary border-b border-primary lg:divide-x divide-on-primary/20">
-            <header className="lg:col-span-7 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <header className="lg:col-span-7 px-4 sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
               <div>
                 <h2 className="font-headline text-headline-md text-on-primary">
                   Launch a campus scenario
@@ -319,7 +319,7 @@ export async function SquadTreatLanding() {
                 campus-config.ts
               </span>
             </header>
-            <header className="lg:col-span-5 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm border-t lg:border-t-0 border-on-primary/20">
+            <header className="lg:col-span-5 px-4 sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-sm border-t lg:border-t-0 border-on-primary/20">
               <div>
                 <h2 className="font-headline text-headline-md text-on-primary">
                   Built on real Swiggy MCP
@@ -340,14 +340,14 @@ export async function SquadTreatLanding() {
                 <Link
                   key={scenario.title}
                   href={`/studio?prompt=${encodeURIComponent(scenario.prompt)}`}
-                  className={`px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change ${
+                  className={`px-4 sm:px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-gutter-md transition-colors duration-state-change ease-state-change ${
                     scenario.highlighted
                       ? "bg-primary-tint/50 border-l-2 border-l-primary hover:bg-primary-tint"
                       : "hover:bg-surface-container-low/50"
                   }`}
                 >
                   <div className="flex flex-col gap-gutter-xs">
-                    <div className="flex items-center gap-gutter-sm">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm">
                       <span className="font-title text-title-md text-on-surface">{scenario.title}</span>
                       <span
                         className={`font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full ${scenario.badgeTone}`}

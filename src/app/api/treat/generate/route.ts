@@ -81,20 +81,19 @@ export async function POST(request: Request) {
       }
     }
 
-    // Run scouts sequentially (Food then Dineout); always try both so cached data in mcp_cache can serve either channel.
-    let foodResult: Awaited<ReturnType<typeof runFoodFeastAgent>> | null = null;
-    let dineoutResult: Awaited<ReturnType<typeof runDineoutScout>> | null = null;
-    let firstError: unknown = null;
-    try {
-      foodResult = await runFoodFeastAgent(brief, id);
-    } catch (err) {
-      firstError = err;
-    }
-    try {
-      dineoutResult = await runDineoutScout(brief, id);
-    } catch (err) {
-      if (!firstError) firstError = err;
-    }
+    // Run scouts in parallel (live calls are still serialized inside client-manager; Mongo cache hits run concurrently).
+    const [foodSettled, dineoutSettled] = await Promise.allSettled([
+      runFoodFeastAgent(brief, id),
+      runDineoutScout(brief, id),
+    ]);
+    const foodResult = foodSettled.status === "fulfilled" ? foodSettled.value : null;
+    const dineoutResult = dineoutSettled.status === "fulfilled" ? dineoutSettled.value : null;
+    const firstError =
+      foodSettled.status === "rejected"
+        ? foodSettled.reason
+        : dineoutSettled.status === "rejected"
+          ? dineoutSettled.reason
+          : null;
 
     const dineout = dineoutResult ?? { candidates: [] as never[] };
     const food = foodResult ?? { snapshot: null };

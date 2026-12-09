@@ -21,7 +21,7 @@ export function StageStepper({ room, activeStep }: StageStepperProps) {
   return (
     <nav
       aria-label="Treat stages"
-      className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md"
+      className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm px-3 sm:px-gutter-lg py-2.5 sm:py-gutter-md flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md"
     >
       <div className="flex flex-wrap items-center gap-gutter-sm">
         {steps.map((item, idx) => {
