@@ -3,14 +3,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
+import { Protocol } from "pmtiles";
 import { MapboxOverlay } from "@deck.gl/mapbox";
+import { AmbientLight, DirectionalLight, LightingEffect, PointLight } from "@deck.gl/core";
+import { TripsLayer } from "@deck.gl/geo-layers";
+import { SimpleMeshLayer } from "@deck.gl/mesh-layers";
 import {
-  ScatterplotLayer,
-  ArcLayer,
   TextLayer,
-  PathLayer,
-  PolygonLayer,
 } from "@deck.gl/layers";
+import { SWIGGY_SCOOTER_MESH_OFF, SWIGGY_SCOOTER_MESH_ON } from "@/lib/sim/rider-mesh";
+import { routeOnRaipurRoads } from "@/lib/sim/raipur-roads";
 import type { CampusNode, TimelineEvent, Venue } from "@/lib/sim/types";
 
 export interface CameraCommand {
@@ -40,8 +42,33 @@ type HoverInfo =
   | { kind: "node"; x: number; y: number; data: CampusNode; activeSquads: number }
   | null;
 
+const OVERTURE_BUILDINGS_PMTILES =
+  "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/buildings.pmtiles";
+
+let pmtilesProtocolRegistered = false;
+function ensurePmtilesProtocol() {
+  if (pmtilesProtocolRegistered) return;
+  pmtilesProtocolRegistered = true;
+  const protocol = new Protocol();
+  maplibregl.addProtocol("pmtiles", protocol.tile);
+}
+
 const NIT_GATE_LAT = 21.2497;
 const NIT_GATE_LNG = 81.605;
+
+const NIGHT_LIGHTING_EFFECT = new LightingEffect({
+  ambientLight: new AmbientLight({ color: [165, 180, 252], intensity: 0.9 }),
+  directionalLight: new DirectionalLight({
+    color: [255, 214, 153],
+    intensity: 1.4,
+    direction: [-1, -2, -1.8],
+  }),
+  gatePointLight: new PointLight({
+    color: [252, 165, 75],
+    intensity: 2.2,
+    position: [NIT_GATE_LNG, NIT_GATE_LAT, 320],
+  }),
+});
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -71,188 +98,21 @@ function getVenueReason(v: Venue, policy: "OFF" | "ON", distKm: number, activeVi
   return `Baseline OFF: direct delivery (${distKm.toFixed(1)} km, ~₹${perHead}/head); each order dispatches a separate rider.`;
 }
 
-interface BuildingPart {
-  id: string;
-  polygon: [number, number][];
-  elevation: number;
-  color: [number, number, number, number];
-  lineColor: [number, number, number, number];
-  kind: "venue" | "node";
-  venue?: Venue;
-  node?: CampusNode;
-}
-
-// Helper to create a rotated rectangle [lng, lat] around a center
-function rect(
-  lng: number,
-  lat: number,
-  halfW: number,
-  halfH: number,
-  angleDeg = 0,
-): [number, number][] {
-  const rad = (angleDeg * Math.PI) / 180;
-  const cos = Math.cos(rad);
-  const sin = Math.sin(rad);
-  // Adjust longitude scale for Raipur latitude (~21.25 deg)
-  const lngScale = 1 / Math.cos((lat * Math.PI) / 180);
-  const pts: [number, number][] = [
-    [-halfW, -halfH],
-    [halfW, -halfH],
-    [halfW, halfH],
-    [-halfW, halfH],
-  ];
-  return pts.map(([x, y]) => [
-    lng + (x * cos - y * sin) * lngScale,
-    lat + x * sin + y * cos,
-  ]);
-}
-
-function buildCampusModels(nodes: CampusNode[]): BuildingPart[] {
-  const parts: BuildingPart[] = [];
-  for (const n of nodes) {
-    if (n.kind === "gate") {
-      // NIT Raipur Main Campus Complex: Academic main block + twin wings + Gate 1 arch
-      parts.push(
-        {
-          id: `${n.id}-main`,
-          polygon: rect(n.lng + 0.00055, n.lat + 0.0002, 0.00048, 0.0002, -12),
-          elevation: 36,
-          color: [214, 188, 152, 245], // Warm sandstone academic facade
-          lineColor: [255, 235, 200, 180],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-dome`,
-          polygon: rect(n.lng + 0.00055, n.lat + 0.0002, 0.00018, 0.00014, -12),
-          elevation: 52,
-          color: [20, 184, 166, 245], // Illuminated campus crown
-          lineColor: [204, 251, 241, 220],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-wing-l`,
-          polygon: rect(n.lng + 0.0001, n.lat + 0.00038, 0.00018, 0.00026, -12),
-          elevation: 28,
-          color: [195, 170, 138, 240],
-          lineColor: [255, 235, 200, 150],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-gate-arch`,
-          polygon: rect(n.lng, n.lat - 0.0001, 0.00022, 0.00008, -12),
-          elevation: 20,
-          color: [15, 118, 110, 250], // NIT Raipur Gate 1 arch
-          lineColor: [94, 234, 212, 230],
-          kind: "node",
-          node: n,
-        },
-      );
-    } else if (n.kind === "hostel") {
-      // L-shaped multi-wing 3D Hostel block + rooftop stairwell
-      parts.push(
-        {
-          id: `${n.id}-wing1`,
-          polygon: rect(n.lng, n.lat, 0.00036, 0.00014, 8),
-          elevation: 30,
-          color: [51, 65, 85, 245],
-          lineColor: [125, 211, 252, 180],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-wing2`,
-          polygon: rect(n.lng - 0.00022, n.lat + 0.00022, 0.00014, 0.00026, 8),
-          elevation: 30,
-          color: [51, 65, 85, 245],
-          lineColor: [125, 211, 252, 180],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-roof`,
-          polygon: rect(n.lng + 0.00005, n.lat, 0.00014, 0.00009, 8),
-          elevation: 38,
-          color: [56, 189, 248, 235],
-          lineColor: [224, 242, 254, 210],
-          kind: "node",
-          node: n,
-        },
-      );
-    } else {
-      // PG Area: clustered residential 3D apartment buildings
-      parts.push(
-        {
-          id: `${n.id}-b1`,
-          polygon: rect(n.lng - 0.00016, n.lat, 0.00018, 0.00015, 0),
-          elevation: 24,
-          color: [71, 85, 105, 240],
-          lineColor: [148, 163, 184, 170],
-          kind: "node",
-          node: n,
-        },
-        {
-          id: `${n.id}-b2`,
-          polygon: rect(n.lng + 0.00016, n.lat + 0.00012, 0.00016, 0.00014, 15),
-          elevation: 28,
-          color: [100, 116, 139, 240],
-          lineColor: [203, 213, 225, 170],
-          kind: "node",
-          node: n,
-        },
-      );
-    }
+function centroidOfFeature(geom: GeoJSON.Geometry): [number, number] | null {
+  let ring: number[][] | undefined;
+  if (geom.type === "Polygon") {
+    ring = geom.coordinates[0];
+  } else if (geom.type === "MultiPolygon") {
+    ring = geom.coordinates[0]?.[0];
   }
-  return parts;
-}
-
-function buildVenueModels(
-  venues: Venue[],
-  venueVisits: Map<string, number>,
-): BuildingPart[] {
-  const parts: BuildingPart[] = [];
-  venues.forEach((v, idx) => {
-    const visits = venueVisits.get(v.id) ?? 0;
-    const angle = ((idx * 27) % 60) - 30;
-    const isDineout = v.channel === "DINEOUT";
-    const baseHeight = 20 + Math.min(18, visits * 1.4);
-
-    // Main 3D restaurant building
-    parts.push({
-      id: `${v.id}-base`,
-      polygon: rect(v.lng, v.lat, 0.00028, 0.0002, angle),
-      elevation: baseHeight,
-      color: isDineout ? [46, 32, 92, 245] : [68, 36, 16, 245],
-      lineColor: isDineout ? [167, 139, 250, 210] : [253, 186, 116, 210],
-      kind: "venue",
-      venue: v,
-    });
-
-    // Illuminated rooftop pavilion / dining terrace
-    parts.push({
-      id: `${v.id}-terrace`,
-      polygon: rect(v.lng, v.lat, 0.00018, 0.00013, angle),
-      elevation: baseHeight + 10,
-      color: isDineout ? [139, 92, 246, 245] : [252, 128, 25, 245],
-      lineColor: [255, 255, 255, 220],
-      kind: "venue",
-      venue: v,
-    });
-
-    // Front glowing awning / entrance canopy
-    parts.push({
-      id: `${v.id}-awning`,
-      polygon: rect(v.lng, v.lat - 0.00021, 0.00022, 0.00006, angle),
-      elevation: 10,
-      color: isDineout ? [196, 181, 253, 240] : [251, 191, 36, 240],
-      lineColor: [255, 255, 255, 200],
-      kind: "venue",
-      venue: v,
-    });
-  });
-  return parts;
+  if (!ring || ring.length === 0) return null;
+  let sx = 0;
+  let sy = 0;
+  for (const pt of ring) {
+    sx += pt[0];
+    sy += pt[1];
+  }
+  return [sx / ring.length, sy / ring.length];
 }
 
 export default function SimMap({
@@ -265,6 +125,15 @@ export default function SimMap({
   onSelectVenue,
 }: Props) {
   const [hoverInfo, setHoverInfo] = useState<HoverInfo>(null);
+  const [mapSession, setMapSession] = useState(0);
+  const [snappedVenues, setSnappedVenues] = useState<
+    Record<string, { lng: number; lat: number; roofZ: number }>
+  >({});
+
+  const venueCoord = (v: Venue): [number, number, number] => {
+    const s = snappedVenues[v.id];
+    return s ? [s.lng, s.lat, s.roofZ] : [v.lng, v.lat, 18];
+  };
 
   const active = useMemo(
     () => timeline.filter((e) => e.t <= currentTime),
@@ -277,7 +146,7 @@ export default function SimMap({
         (e) =>
           (e.type === "venue-visit" || e.type === "delivery-trip") &&
           e.t <= currentTime &&
-          currentTime - e.t <= 35,
+          currentTime - e.t <= 45,
       ),
     [timeline, currentTime],
   );
@@ -293,231 +162,130 @@ export default function SimMap({
   }, [active]);
 
   const layers = useMemo(() => {
-    // 1. Warm Night Streetlamp & Demand Pools
-    const heatData = nodes.map((n) => ({
-      position: [n.lng, n.lat] as [number, number],
-      weight: nodeDemand.get(n.id) ?? 0,
-    }));
-    const maxW = Math.max(1, ...heatData.map((d) => d.weight));
+    if (mapSession === 0) return [];
+    // Long-Exposure Night Street Streaks (TripsLayer following Raipur street graph)
+    const tripData = movingEvents.map((e) => {
+      const origin = nodes.find((n) => n.id === e.originNodeId) ?? nodes[0];
+      const venue = e.venueId ? venues.find((v) => v.id === e.venueId) : null;
+      const isDelivery = e.type === "delivery-trip";
+      const venuePt: [number, number] = venue
+        ? [snappedVenues[venue.id]?.lng ?? venue.lng, snappedVenues[venue.id]?.lat ?? venue.lat]
+        : [origin.lng, origin.lat];
+      const originPt: [number, number] = [origin.lng, origin.lat];
+      const from = isDelivery ? venuePt : originPt;
+      const to = isDelivery ? originPt : venuePt;
+      const path = routeOnRaipurRoads(from, to);
+      const step = 45 / Math.max(1, path.length - 1);
+      const timestamps = path.map((_, idx) => e.t + idx * step);
+      return { path, timestamps, isDelivery, channel: e.channel, count: e.count };
+    });
 
-    const streetLampGlow = new ScatterplotLayer({
-      id: "night-streetlamp-glow",
-      data: [
-        ...nodes.map((n) => ({ position: [n.lng, n.lat] as [number, number], r: 165 })),
-        ...venues.map((v) => ({ position: [v.lng, v.lat] as [number, number], r: 145 })),
-      ],
-      getPosition: (d) => d.position,
-      getRadius: (d) => d.r,
-      getFillColor: [251, 191, 36, 26],
-      radiusUnits: "meters",
+    const animatedTripsLayer = new TripsLayer({
+      id: "rider-trips-animated",
+      data: tripData,
+      getPath: (d) => d.path,
+      getTimestamps: (d) => d.timestamps,
+      getColor: (d) =>
+        d.isDelivery
+          ? policy === "ON"
+            ? [52, 211, 153]
+            : [252, 128, 25]
+          : d.channel === "DINEOUT"
+            ? [167, 139, 250]
+            : [251, 191, 36],
+      opacity: 0.92,
+      widthMinPixels: policy === "ON" ? 6 : 4,
+      rounded: true,
+      trailLength: 32,
+      currentTime,
       pickable: false,
     });
 
-    const heatGlow = new ScatterplotLayer({
-      id: "demand-glow",
-      data: heatData.filter((d) => d.weight > 0),
-      getPosition: (d) => d.position,
-      getRadius: (d) => 170 + (d.weight / maxW) * 380,
-      getFillColor: (d) => {
-        const t = d.weight / maxW;
-        return [252, Math.round(145 - t * 65), 25, Math.round(30 + t * 60)];
-      },
-      radiusUnits: "meters",
-      pickable: false,
-    });
-
-    // 2. Glowing Ground Halos under Venues
-    const venueHalos = new ScatterplotLayer<Venue>({
-      id: "venue-halos",
-      data: venues,
-      getPosition: (d) => [d.lng, d.lat],
-      getRadius: 95,
-      getFillColor: (d) =>
-        d.channel === "DINEOUT" ? [139, 92, 246, 55] : [252, 128, 25, 60],
-      radiusUnits: "meters",
-      pickable: false,
-    });
-
-    // 3. 3D Modelled Buildings for NIT Raipur & All Restaurants (Extruded Architectural Footprints)
-    const buildingModels = [
-      ...buildCampusModels(nodes),
-      ...buildVenueModels(venues, venueVisits),
-    ];
-
-    const modelledBuildingsLayer = new PolygonLayer<BuildingPart>({
-      id: "modelled-3d-buildings",
-      data: buildingModels,
-      extruded: true,
-      wireframe: false,
-      stroked: true,
-      filled: true,
-      getPolygon: (d) => d.polygon,
-      getElevation: (d) => d.elevation,
-      getFillColor: (d) => d.color,
-      getLineColor: (d) => d.lineColor,
-      lineWidthMinPixels: 1,
-      material: {
-        ambient: 0.45,
-        diffuse: 0.7,
-        shininess: 48,
-        specularColor: [255, 225, 180],
-      },
-      pickable: true,
-      onHover: (info) => {
-        const obj = info.object;
-        if (!obj) {
-          setHoverInfo(null);
-          return;
-        }
-        if (obj.kind === "venue" && obj.venue) {
-          const visits = venueVisits.get(obj.venue.id) ?? 0;
-          const distKm = haversineKm(NIT_GATE_LAT, NIT_GATE_LNG, obj.venue.lat, obj.venue.lng);
-          setHoverInfo({
-            kind: "venue",
-            x: info.x,
-            y: info.y,
-            data: obj.venue,
-            activeVisits: visits,
-            distanceKm: distKm,
-            reason: getVenueReason(obj.venue, policy, distKm, visits),
-          });
-        } else if (obj.kind === "node" && obj.node) {
-          setHoverInfo({
-            kind: "node",
-            x: info.x,
-            y: info.y,
-            data: obj.node,
-            activeSquads: nodeDemand.get(obj.node.id) ?? 0,
-          });
-        }
-      },
-      onClick: (info) => {
-        const obj = info.object;
-        if (!obj) return;
-        if (obj.kind === "venue" && obj.venue) {
-          onSelectVenue?.(obj.venue);
-          mapRef.current?.flyTo({
-            center: [obj.venue.lng, obj.venue.lat],
-            zoom: 16.2,
-            pitch: 65,
-            duration: 850,
-          });
-        } else if (obj.kind === "node" && obj.node) {
-          mapRef.current?.flyTo({
-            center: [obj.node.lng, obj.node.lat],
-            zoom: 16.2,
-            pitch: 65,
-            duration: 850,
-          });
-        }
-      },
-    });
-
-    // 4. 3D Elevated Light Arcs for Squad Flows
-    const arcs = active
-      .filter((e) => e.type === "venue-visit" || e.type === "delivery-trip")
-      .map((e) => {
-        const origin = nodes.find((n) => n.id === e.originNodeId) ?? nodes[0];
-        const venue = e.venueId ? venues.find((v) => v.id === e.venueId) : null;
+    // True 3D sculpted motorbike + delivery partner meshes gliding along exact road headings
+    const activeRiders = tripData
+      .filter((d) => d.isDelivery)
+      .map((d) => {
+        const startT = d.timestamps[0] ?? 0;
+        const endT = d.timestamps[d.timestamps.length - 1] ?? startT + 45;
+        const frac = Math.min(1, Math.max(0, (currentTime - startT) / Math.max(0.01, endT - startT)));
+        const segFloat = frac * (d.path.length - 1);
+        const segIdx = Math.min(d.path.length - 2, Math.max(0, Math.floor(segFloat)));
+        const t = segFloat - segIdx;
+        const p0 = d.path[segIdx] ?? d.path[0];
+        const p1 = d.path[segIdx + 1] ?? p0;
+        const lng = p0[0] + (p1[0] - p0[0]) * t;
+        const lat = p0[1] + (p1[1] - p0[1]) * t;
+        const dLng = (p1[0] - p0[0]) * Math.cos((lat * Math.PI) / 180);
+        const dLat = p1[1] - p0[1];
+        const bearingDeg = (Math.atan2(dLng, dLat) * 180) / Math.PI;
+        const scale = policy === "ON" ? Math.min(11, 8 + d.count * 0.65) : 7.2;
         return {
-          source: [origin.lng, origin.lat] as [number, number],
-          target: [venue ? venue.lng : origin.lng, venue ? venue.lat : origin.lat] as [number, number],
-          channel: e.channel,
-          type: e.type,
-          count: e.count,
+          position: [lng, lat, 0] as [number, number, number],
+          yawDeg: -bearingDeg,
+          scale,
         };
       });
 
-    const arcLayer = new ArcLayer({
-      id: "flows-3d",
-      data: arcs.filter((a) => a.type === "venue-visit"),
-      getSourcePosition: (d) => d.source,
-      getTargetPosition: (d) => d.target,
-      getSourceColor: (d) =>
-        d.channel === "DINEOUT" ? [167, 139, 250, 210] : [253, 186, 116, 210],
-      getTargetColor: (d) =>
-        d.channel === "DINEOUT" ? [139, 92, 246, 140] : [252, 128, 25, 140],
-      getWidth: 2.2,
-      getHeight: 0.65,
-    });
-
-    // 5. Glowing Rider Trip / Gate Convoy Paths
-    const deliveryPaths = arcs
-      .filter((a) => a.type === "delivery-trip")
-      .map((a) => ({
-        path: [a.target, a.source] as [number, number][],
-        count: a.count,
-      }));
-
-    const tripPathGlow = new PathLayer({
-      id: "rider-trips-glow",
-      data: deliveryPaths,
-      getPath: (d) => d.path,
-      getColor: () =>
-        policy === "ON" ? [16, 185, 129, 75] : [252, 128, 25, 55],
-      getWidth: (d) => (policy === "ON" ? Math.min(18, 8 + d.count * 2) : 6),
-      widthUnits: "pixels",
-      rounded: true,
-      pickable: false,
-    });
-
-    const tripPathLayer = new PathLayer({
-      id: "rider-trips-path",
-      data: deliveryPaths,
-      getPath: (d) => d.path,
-      getColor: () =>
-        policy === "ON" ? [52, 211, 153, 240] : [251, 191, 36, 185],
-      getWidth: (d) => (policy === "ON" ? Math.min(8, 3 + d.count * 1.1) : 2),
-      widthUnits: "pixels",
-      rounded: true,
-      pickable: false,
-    });
-
-    // 6. Animated Moving Headlight / Squad Particles
-    const particles = movingEvents.map((e) => {
-      const origin = nodes.find((n) => n.id === e.originNodeId) ?? nodes[0];
-      const venue = e.venueId ? venues.find((v) => v.id === e.venueId) : null;
-      const targetLng = venue ? venue.lng : origin.lng;
-      const targetLat = venue ? venue.lat : origin.lat;
-      const progress = Math.min(1, Math.max(0, (currentTime - e.t) / 35));
-      const isDelivery = e.type === "delivery-trip";
-      const fromLng = isDelivery ? targetLng : origin.lng;
-      const fromLat = isDelivery ? targetLat : origin.lat;
-      const toLng = isDelivery ? origin.lng : targetLng;
-      const toLat = isDelivery ? origin.lat : targetLat;
-      return {
-        position: [
-          fromLng + (toLng - fromLng) * progress,
-          fromLat + (toLat - fromLat) * progress,
-          isDelivery ? 10 : Math.sin(progress * Math.PI) * 160,
-        ] as [number, number, number],
-        isDelivery,
-        channel: e.channel,
-      };
-    });
-
-    const movingLights = new ScatterplotLayer({
-      id: "moving-night-lights",
-      data: particles,
+    const riderBike3dLayer = new SimpleMeshLayer({
+      id: "moving-3d-delivery-riders",
+      data: activeRiders,
+      mesh: policy === "ON" ? SWIGGY_SCOOTER_MESH_ON : SWIGGY_SCOOTER_MESH_OFF,
       getPosition: (d) => d.position,
-      getRadius: (d) => (d.isDelivery && policy === "ON" ? 36 : 24),
-      getFillColor: (d) =>
-        d.isDelivery
-          ? policy === "ON"
-            ? [110, 231, 183, 255]
-            : [253, 224, 71, 255]
-          : d.channel === "DINEOUT"
-            ? [196, 181, 253, 255]
-            : [254, 215, 170, 255],
-      radiusUnits: "meters",
+      getColor: [255, 255, 255, 255],
+      getOrientation: (d) => [0, d.yawDeg, 0],
+      getScale: (d) => [d.scale, d.scale, d.scale],
+      material: {
+        ambient: 0.55,
+        diffuse: 0.75,
+        shininess: 48,
+        specularColor: [255, 235, 200],
+      },
       pickable: false,
     });
 
-    // 7. Floating Night Labels
+    // Subtle rooftop height highlight pulse on actively visited restaurants (no flat ground layer)
+    const activePulse = 0.75 + 0.25 * Math.sin(currentTime * 0.45);
+    const activeVenues = venues.filter((v) => (venueVisits.get(v.id) ?? 0) > 0);
+    const activeBeaconLabels = new TextLayer<Venue>({
+      id: "active-venue-pulse-tags",
+      data: activeVenues,
+      getPosition: (d) => {
+        const [lng, lat, z] = venueCoord(d);
+        return [lng, lat, z + 3];
+      },
+      getText: (d) => `${venueVisits.get(d.id) ?? 0} squads`,
+      getSize: 10,
+      getColor: (d) =>
+        d.channel === "DINEOUT"
+          ? [221, 214, 254, Math.round(240 * activePulse)]
+          : [254, 215, 170, Math.round(240 * activePulse)],
+      getPixelOffset: [0, 10],
+      background: true,
+      getBackgroundColor: [15, 23, 42, 200],
+      backgroundPadding: [5, 2],
+      billboard: true,
+      fontFamily: "JetBrains Mono, monospace",
+      fontWeight: 600,
+      pickable: false,
+    });
+
+    // 7. Floating Night Labels (only top 10 active/rated venues to avoid label pileup; hover any building for full details)
+    const featuredVenues = [...venues]
+      .sort((a, b) => {
+        const va = venueVisits.get(a.id) ?? 0;
+        const vb = venueVisits.get(b.id) ?? 0;
+        if (vb !== va) return vb - va;
+        return b.rating - a.rating;
+      })
+      .slice(0, 10);
+
     const venueLabels = new TextLayer<Venue>({
       id: "venue-labels",
-      data: venues,
-      getPosition: (d) => [d.lng, d.lat, 48 + Math.min(18, (venueVisits.get(d.id) ?? 0) * 1.4)],
+      data: featuredVenues,
+      getPosition: (d) => {
+        const [lng, lat, z] = venueCoord(d);
+        return [lng, lat, z + 10];
+      },
       getText: (d) => `${d.name} ★${d.rating.toFixed(1)}`,
       getSize: 12,
       getColor: [248, 250, 252, 255],
@@ -533,7 +301,7 @@ export default function SimMap({
     const nodeLabels = new TextLayer<CampusNode>({
       id: "node-labels",
       data: nodes,
-      getPosition: (d) => [d.lng, d.lat, d.kind === "gate" ? 64 : 46],
+      getPosition: (d) => [d.lng, d.lat, d.kind === "gate" ? 96 : 68],
       getText: (d) => d.name,
       getSize: 11,
       getColor: [204, 251, 241, 255],
@@ -547,29 +315,41 @@ export default function SimMap({
     });
 
     return [
-      streetLampGlow,
-      heatGlow,
-      venueHalos,
-      tripPathGlow,
-      tripPathLayer,
-      arcLayer,
-      modelledBuildingsLayer,
-      movingLights,
+      animatedTripsLayer,
+      riderBike3dLayer,
+      activeBeaconLabels,
       nodeLabels,
       venueLabels,
     ];
-  }, [venues, nodes, active, movingEvents, currentTime, policy, venueVisits, nodeDemand, onSelectVenue]);
+  }, [mapSession, venues, nodes, movingEvents, currentTime, policy, venueVisits, snappedVenues]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const overlayRef = useRef<MapboxOverlay | null>(null);
+  const venuesRef = useRef(venues);
+  const nodesRef = useRef(nodes);
+  const policyRef = useRef(policy);
+  const venueVisitsRef = useRef(venueVisits);
+  const nodeDemandRef = useRef(nodeDemand);
+  const onSelectVenueRef = useRef(onSelectVenue);
+  const syncHighlightedRef = useRef<(() => void) | null>(null);
+  const matchedFeaturesRef = useRef<Map<string, GeoJSON.Feature>>(new Map());
+  const snappedVenuesRef = useRef(snappedVenues);
+  snappedVenuesRef.current = snappedVenues;
+  venuesRef.current = venues;
+  nodesRef.current = nodes;
+  policyRef.current = policy;
+  venueVisitsRef.current = venueVisits;
+  nodeDemandRef.current = nodeDemand;
+  onSelectVenueRef.current = onSelectVenue;
 
   useEffect(() => {
     if (!containerRef.current) return;
+    ensurePmtilesProtocol();
     maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+      style: "https://tiles.openfreemap.org/styles/liberty",
       center: [CAMPUS_CENTER.longitude, CAMPUS_CENTER.latitude],
       zoom: CAMPUS_CENTER.zoom,
       pitch: PITCH,
@@ -587,8 +367,19 @@ export default function SimMap({
         map.setLight({
           anchor: "viewport",
           color: "#ffcf87",
-          intensity: 0.45,
+          intensity: 0.55,
           position: [1.5, 180, 35],
+        });
+
+        // Atmospheric night sky & horizon fog for 81° 3D POV
+        const mapWithSky = map as unknown as { setSky?: (sky: Record<string, unknown>) => void };
+        mapWithSky.setSky?.({
+          "sky-color": "#060913",
+          "sky-horizon-blend": 0.65,
+          "horizon-color": "#1e1b4b",
+          "horizon-fog-blend": 0.75,
+          "fog-color": "#0b1120",
+          "fog-ground-blend": 0.45,
         });
 
         const style = map.getStyle();
@@ -597,82 +388,438 @@ export default function SimMap({
           (k) => sources[k]?.type === "vector",
         );
 
+        // Restyle OpenFreeMap Liberty into a crisp dark night city
         for (const layer of style?.layers ?? []) {
-          if (layer.type !== "line") continue;
           const id = layer.id.toLowerCase();
-          if (
-            id.includes("motorway") ||
-            id.includes("trunk") ||
-            id.includes("primary")
-          ) {
-            map.setPaintProperty(layer.id, "line-color", "#f59e0b");
-            map.setPaintProperty(layer.id, "line-opacity", 0.72);
-          } else if (id.includes("secondary") || id.includes("tertiary")) {
-            map.setPaintProperty(layer.id, "line-color", "#d97706");
-            map.setPaintProperty(layer.id, "line-opacity", 0.55);
-          } else if (
-            id.includes("road") ||
-            id.includes("street") ||
-            id.includes("minor") ||
-            id.includes("service")
-          ) {
-            map.setPaintProperty(layer.id, "line-color", "#475569");
-            map.setPaintProperty(layer.id, "line-opacity", 0.5);
+          if (layer.type === "background") {
+            map.setPaintProperty(layer.id, "background-color", "#090d16");
+          } else if (layer.type === "fill") {
+            if (id.includes("water")) {
+              map.setPaintProperty(layer.id, "fill-color", "#0c2d48");
+            } else if (id.includes("park") || id.includes("wood") || id.includes("grass") || id.includes("green")) {
+              map.setPaintProperty(layer.id, "fill-color", "#0c1f1c");
+            } else if (id.includes("building")) {
+              map.setPaintProperty(layer.id, "fill-color", "#162032");
+              map.setPaintProperty(layer.id, "fill-outline-color", "#334155");
+            } else {
+              map.setPaintProperty(layer.id, "fill-color", "#0e1525");
+            }
+          } else if (layer.type === "fill-extrusion") {
+            // Hide sparse OSM building-3d so Overture's full Raipur building dataset renders cleanly without z-fighting
+            map.setLayoutProperty(layer.id, "visibility", "none");
+          } else if (layer.type === "symbol") {
+            try {
+              if (id.includes("poi") || id.includes("transit") || id.includes("airport")) {
+                map.setLayoutProperty(layer.id, "visibility", "none");
+              } else {
+                map.setPaintProperty(layer.id, "text-color", "#64748b");
+                map.setPaintProperty(layer.id, "text-halo-color", "#090d16");
+                map.setPaintProperty(layer.id, "icon-opacity", 0);
+              }
+            } catch {
+              // ignore non-text symbols
+            }
+          } else if (layer.type === "line") {
+            if (
+              id.includes("motorway") ||
+              id.includes("trunk") ||
+              id.includes("primary")
+            ) {
+              map.setPaintProperty(layer.id, "line-color", "#f59e0b");
+              map.setPaintProperty(layer.id, "line-opacity", 0.78);
+            } else if (id.includes("secondary") || id.includes("tertiary")) {
+              map.setPaintProperty(layer.id, "line-color", "#d97706");
+              map.setPaintProperty(layer.id, "line-opacity", 0.55);
+            } else if (
+              id.includes("road") ||
+              id.includes("street") ||
+              id.includes("minor") ||
+              id.includes("service")
+            ) {
+              map.setPaintProperty(layer.id, "line-color", "#334155");
+              map.setPaintProperty(layer.id, "line-opacity", 0.55);
+            }
           }
         }
 
-        if (vectorSourceKey && !map.getLayer("3d-buildings")) {
-          const labelLayerId = style?.layers?.find(
-            (l) =>
-              l.type === "symbol" &&
-              (l.layout as Record<string, unknown>)?.["text-field"],
-          )?.id;
+        const labelLayerId = style?.layers?.find(
+          (l) =>
+            l.type === "symbol" &&
+            (l.layout as Record<string, unknown>)?.["text-field"],
+        )?.id;
+
+        if (!map.getSource("overture-buildings")) {
+          map.addSource("overture-buildings", {
+            type: "vector",
+            url: `pmtiles://${OVERTURE_BUILDINGS_PMTILES}`,
+            minzoom: 5,
+            maxzoom: 14,
+          });
+        }
+
+        if (!map.getLayer("overture-3d-buildings")) {
           map.addLayer(
             {
-              id: "3d-buildings",
-              source: vectorSourceKey,
+              id: "overture-3d-buildings",
+              source: "overture-buildings",
               "source-layer": "building",
               type: "fill-extrusion",
-              minzoom: 12.5,
+              minzoom: 9,
               paint: {
                 "fill-extrusion-color": [
                   "interpolate",
                   ["linear"],
-                  ["coalesce", ["get", "render_height"], ["get", "height"], 12],
-                  0,
-                  "#111827",
-                  25,
-                  "#1e293b",
-                  60,
-                  "#334155",
+                  [
+                    "max",
+                    [
+                      "*",
+                      [
+                        "coalesce",
+                        ["get", "height"],
+                        ["*", ["coalesce", ["get", "num_floors"], 3], 3.5],
+                        10,
+                      ],
+                      2.4,
+                    ],
+                    18,
+                  ],
+                  18,
+                  "#162033",
+                  55,
+                  "#263552",
+                  120,
+                  "#3c527a",
                 ],
                 "fill-extrusion-height": [
-                  "coalesce",
-                  ["get", "render_height"],
-                  ["get", "height"],
-                  14,
+                  "max",
+                  [
+                    "*",
+                    [
+                      "coalesce",
+                      ["get", "height"],
+                      ["*", ["coalesce", ["get", "num_floors"], 3], 3.5],
+                      10,
+                    ],
+                    2.4,
+                  ],
+                  18,
                 ],
-                "fill-extrusion-base": [
-                  "coalesce",
-                  ["get", "render_min_height"],
-                  ["get", "min_height"],
-                  0,
-                ],
-                "fill-extrusion-opacity": 0.85,
+                "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+                "fill-extrusion-vertical-gradient": true,
+                "fill-extrusion-opacity": 0.9,
               },
             },
             labelLayerId,
           );
         }
+
+        if (!map.getLayer("overture-3d-building-parts")) {
+          map.addLayer(
+            {
+              id: "overture-3d-building-parts",
+              source: "overture-buildings",
+              "source-layer": "building_part",
+              type: "fill-extrusion",
+              minzoom: 12,
+              paint: {
+                "fill-extrusion-color": "#2f4161",
+                "fill-extrusion-height": [
+                  "max",
+                  [
+                    "*",
+                    [
+                      "coalesce",
+                      ["get", "height"],
+                      ["*", ["coalesce", ["get", "num_floors"], 4], 3.5],
+                      14,
+                    ],
+                    2.4,
+                  ],
+                  26,
+                ],
+                "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+                "fill-extrusion-vertical-gradient": true,
+                "fill-extrusion-opacity": 0.92,
+              },
+            },
+            labelLayerId,
+          );
+        }
+
+        if (!map.getSource("highlighted-real-buildings")) {
+          map.addSource("highlighted-real-buildings", {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          });
+        }
+
+        if (!map.getLayer("highlighted-real-buildings-layer")) {
+          map.addLayer(
+            {
+              id: "highlighted-real-buildings-layer",
+              source: "highlighted-real-buildings",
+              type: "fill-extrusion",
+              minzoom: 9,
+              paint: {
+                "fill-extrusion-color": ["get", "highlightColor"],
+                "fill-extrusion-height": ["get", "highlightHeight"],
+                "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+                "fill-extrusion-vertical-gradient": true,
+                "fill-extrusion-opacity": 0.96,
+              },
+            },
+            labelLayerId,
+          );
+        }
+
+        const syncHighlightedRealBuildings = () => {
+          try {
+            if (!map.getLayer("overture-3d-buildings")) return;
+            // Query ALL loaded source tiles (not just viewport-clipped rendered features)
+            const sourceFeats = map.querySourceFeatures("overture-buildings", {
+              sourceLayer: "building",
+            });
+            const renderedFeats = map.queryRenderedFeatures({
+              layers: ["overture-3d-buildings"],
+            });
+            const allFeats = sourceFeats.length > 0 ? sourceFeats : renderedFeats;
+            if (!allFeats.length) return;
+
+            const currentVenues = venuesRef.current;
+            const currentNodes = nodesRef.current;
+
+            const featEntries: Array<{
+              feature: GeoJSON.Feature;
+              c: [number, number];
+              h: number;
+              key: string;
+            }> = [];
+            const seenKeys = new Set<string>();
+
+            for (const f of allFeats) {
+              const c = centroidOfFeature(f.geometry as GeoJSON.Geometry);
+              if (!c) continue;
+              const key = `${c[0].toFixed(5)}:${c[1].toFixed(5)}`;
+              if (seenKeys.has(key)) continue;
+              seenKeys.add(key);
+              const props = (f.properties ?? {}) as Record<string, unknown>;
+              const rawH = Number(props.height ?? Number(props.num_floors ?? 3) * 3.5);
+              const h = Number.isFinite(rawH) && rawH > 0 ? Math.max(18, rawH * 2.4) : 24;
+              featEntries.push({
+                feature: {
+                  type: "Feature",
+                  geometry: f.geometry as GeoJSON.Geometry,
+                  properties: props,
+                },
+                c,
+                h,
+                key,
+              });
+            }
+
+            const matchedMap = matchedFeaturesRef.current;
+            const usedBuildingKeys = new Set<string>(matchedMap.keys());
+
+            // 1. Highlight real NIT Raipur campus & hostel buildings in Teal / Sky
+            for (const entry of featEntries) {
+              const distCampus =
+                (entry.c[0] - NIT_GATE_LNG) ** 2 + (entry.c[1] - NIT_GATE_LAT) ** 2;
+              let matchedNode: CampusNode | undefined;
+              let bestNodeD = 0.0009 ** 2;
+              for (const n of currentNodes) {
+                if (n.kind !== "gate" && n.kind !== "hostel") continue;
+                const nd = (entry.c[0] - n.lng) ** 2 + (entry.c[1] - n.lat) ** 2;
+                if (nd < bestNodeD) {
+                  bestNodeD = nd;
+                  matchedNode = n;
+                }
+              }
+              if (distCampus < 0.0021 ** 2 || matchedNode) {
+                const isCampus = distCampus < 0.0021 ** 2;
+                const fallbackGate = currentNodes.find((n) => n.kind === "gate") ?? currentNodes[0];
+                const nodeObj = matchedNode ?? fallbackGate;
+                usedBuildingKeys.add(entry.key);
+                matchedMap.set(entry.key, {
+                  type: "Feature",
+                  geometry: entry.feature.geometry as GeoJSON.Geometry,
+                  properties: {
+                    kind: "node",
+                    nodeId: nodeObj?.id ?? "nit-gate-1",
+                    highlightColor: isCampus ? "#14B8A6" : "#38BDF8",
+                    highlightHeight: entry.h + (isCampus ? 24 : 14),
+                    min_height: Number((entry.feature.properties as Record<string, unknown>)?.min_height ?? 0),
+                  },
+                });
+              }
+            }
+
+            // 2. Highlight the nearest real Overture building on the map for EVERY restaurant
+            const nextSnapped: Record<string, { lng: number; lat: number; roofZ: number }> = {
+              ...snappedVenuesRef.current,
+            };
+
+            for (const v of currentVenues) {
+              let bestUnused: (typeof featEntries)[number] | null = null;
+              let bestUnusedD = 0.0025 ** 2; // ~250m
+              let bestAny: (typeof featEntries)[number] | null = null;
+              let bestAnyD = 0.0035 ** 2; // ~350m fallback
+
+              for (const entry of featEntries) {
+                const d = (entry.c[0] - v.lng) ** 2 + (entry.c[1] - v.lat) ** 2;
+                if (d < bestAnyD) {
+                  bestAnyD = d;
+                  bestAny = entry;
+                }
+                if (!usedBuildingKeys.has(entry.key) && d < bestUnusedD) {
+                  bestUnusedD = d;
+                  bestUnused = entry;
+                }
+              }
+
+              const chosen = bestUnused ?? bestAny;
+              if (chosen) {
+                const roofZ = chosen.h + 18;
+                nextSnapped[v.id] = { lng: chosen.c[0], lat: chosen.c[1], roofZ };
+                if (!usedBuildingKeys.has(chosen.key)) {
+                  usedBuildingKeys.add(chosen.key);
+                  matchedMap.set(chosen.key, {
+                    type: "Feature",
+                    geometry: chosen.feature.geometry as GeoJSON.Geometry,
+                    properties: {
+                      kind: "venue",
+                      venueId: v.id,
+                      highlightColor: v.channel === "DINEOUT" ? "#8B5CF6" : "#FC8019",
+                      highlightHeight: roofZ,
+                      min_height: Number(
+                        (chosen.feature.properties as Record<string, unknown>)?.min_height ?? 0,
+                      ),
+                    },
+                  });
+                }
+              }
+            }
+
+            setSnappedVenues((prev) => {
+              const prevKeys = Object.keys(prev);
+              const nextKeys = Object.keys(nextSnapped);
+              if (
+                prevKeys.length === nextKeys.length &&
+                nextKeys.every(
+                  (k) =>
+                    prev[k]?.lng === nextSnapped[k].lng &&
+                    prev[k]?.lat === nextSnapped[k].lat &&
+                    prev[k]?.roofZ === nextSnapped[k].roofZ,
+                )
+              ) {
+                return prev;
+              }
+              return nextSnapped;
+            });
+
+            const src = map.getSource("highlighted-real-buildings") as
+              | maplibregl.GeoJSONSource
+              | undefined;
+            src?.setData({
+              type: "FeatureCollection",
+              features: Array.from(matchedMap.values()),
+            });
+          } catch {
+            // ignore transient query errors while tiles load
+          }
+        };
+
+        syncHighlightedRef.current = syncHighlightedRealBuildings;
+        map.on("idle", syncHighlightedRealBuildings);
+        map.on("moveend", syncHighlightedRealBuildings);
+        map.on("zoomend", syncHighlightedRealBuildings);
+        map.on("sourcedata", (e) => {
+          if (e.sourceId === "overture-buildings" && e.isSourceLoaded) {
+            syncHighlightedRealBuildings();
+          }
+        });
+        syncHighlightedRealBuildings();
+
+        // Direct hover & click directly on highlighted 3D buildings (no roof circles!)
+        map.on("mousemove", (e) => {
+          if (!map.getLayer("highlighted-real-buildings-layer")) return;
+          const hits = map.queryRenderedFeatures(e.point, {
+            layers: ["highlighted-real-buildings-layer"],
+          });
+          if (!hits.length) {
+            map.getCanvas().style.cursor = "";
+            setHoverInfo(null);
+            return;
+          }
+          map.getCanvas().style.cursor = "pointer";
+          const props = (hits[0].properties ?? {}) as Record<string, unknown>;
+          if (props.kind === "venue" && typeof props.venueId === "string") {
+            const v = venuesRef.current.find((item) => item.id === props.venueId);
+            if (!v) return;
+            const visits = venueVisitsRef.current.get(v.id) ?? 0;
+            const distKm = haversineKm(NIT_GATE_LAT, NIT_GATE_LNG, v.lat, v.lng);
+            setHoverInfo({
+              kind: "venue",
+              x: e.point.x,
+              y: e.point.y,
+              data: v,
+              activeVisits: visits,
+              distanceKm: distKm,
+              reason: getVenueReason(v, policyRef.current, distKm, visits),
+            });
+          } else if (props.kind === "node" && typeof props.nodeId === "string") {
+            const n = nodesRef.current.find((item) => item.id === props.nodeId);
+            if (!n) return;
+            setHoverInfo({
+              kind: "node",
+              x: e.point.x,
+              y: e.point.y,
+              data: n,
+              activeSquads: nodeDemandRef.current.get(n.id) ?? 0,
+            });
+          }
+        });
+
+        map.on("mouseleave", "highlighted-real-buildings-layer", () => {
+          map.getCanvas().style.cursor = "";
+          setHoverInfo(null);
+        });
+
+        map.on("click", (e) => {
+          if (!map.getLayer("highlighted-real-buildings-layer")) return;
+          const hits = map.queryRenderedFeatures(e.point, {
+            layers: ["highlighted-real-buildings-layer"],
+          });
+          if (!hits.length) return;
+          const props = (hits[0].properties ?? {}) as Record<string, unknown>;
+          if (props.kind === "venue" && typeof props.venueId === "string") {
+            const v = venuesRef.current.find((item) => item.id === props.venueId);
+            if (!v) return;
+            onSelectVenueRef.current?.(v);
+            map.flyTo({ center: [v.lng, v.lat], zoom: 16.4, pitch: 65, duration: 850 });
+          } else if (props.kind === "node" && typeof props.nodeId === "string") {
+            const n = nodesRef.current.find((item) => item.id === props.nodeId);
+            if (!n) return;
+            map.flyTo({ center: [n.lng, n.lat], zoom: 16.4, pitch: 65, duration: 850 });
+          }
+        });
+
+        void vectorSourceKey;
       } catch {
         // Ignore if style lacks building or road layers
       }
     });
 
     mapRef.current = map;
-    const overlay = new MapboxOverlay({ interleaved: false, layers });
+    const overlay = new MapboxOverlay({
+      interleaved: false,
+      layers: [],
+      effects: [NIGHT_LIGHTING_EFFECT],
+    });
     overlayRef.current = overlay;
     map.addControl(overlay as unknown as maplibregl.IControl);
+    map.on("load", () => {
+      setMapSession((s) => s + 1);
+    });
 
     return () => {
       overlay.finalize();
@@ -686,6 +833,10 @@ export default function SimMap({
   useEffect(() => {
     if (overlayRef.current) overlayRef.current.setProps({ layers });
   }, [layers]);
+
+  useEffect(() => {
+    syncHighlightedRef.current?.();
+  }, [venues, nodes]);
 
   useEffect(() => {
     if (!cameraCommand || !mapRef.current) return;
