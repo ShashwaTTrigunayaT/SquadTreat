@@ -43,7 +43,7 @@
 | **Squad verification & copilot** | `@nitrr.ac.in` Gmail OTP (`nodemailer`), SSE (`/stream`), MongoDB | Real student email OTP verification, host claim & kick controls, live voting, and copilot refinements |
 | **Fair UPI split** | `fair-split` + `qrcode.react` | Per-member UPI QR codes (`squadtreat@upi`), Dutch or host-capped splits, veg-safe allocation |
 | **500-student NITRR survey** | `nitrr_campus_dining_500.csv` + `src/lib/survey.ts` | Calibrates Studio defaults, Menu/Offers/Orders/Rewards/Partner/Restaurants, Landing, and 3D Simulator |
-| **Campus Night 3D Simulator** | MapLibre GL + deck.gl (`PolygonLayer`, `ArcLayer`, `PathLayer`) | Full-page nighttime 3D NIT Raipur POV comparing SquadTreat OFF vs ON & Gate 1 Convoys |
+| **Campus Night 3D Simulator** | MapLibre GL + Overture Maps `buildings.pmtiles` + deck.gl (`TripsLayer`, `SimpleMeshLayer`) | Real 3D Raipur skyline, street-routed 3D Swiggy scooters (`raipur-roads`), hover HUDs & `%` deltas |
 | **MCP X-Ray** | SSE trace feed (`/api/trace/stream`) | Full JSON-RPC call visibility and 429 rate-limit countdown |
 | **AI intent parser** | Deterministic + optional Gemini | Converts natural-language treat prompts into structured `TreatBrief` objects |
 
@@ -108,7 +108,8 @@
     │   ├── parser/             — intent-parser (parseTreatPrompt / parseTreatPromptAsync),
     │   │                         copilot-mutator (applyCopilotMessage / mutateRoomWithCopilot)
     │   ├── sim/                — engine (runSimulation, generateSquads), assumptions, rng (mulberry32),
-    │   │                         types, venues (loadSimVenues), engine.test (6 Vitest tests)
+    │   │                         types, venues (123 MongoDB restaurants), raipur-roads (31-node Dijkstra),
+    │   │                         rider-mesh (3D scooter mesh), engine.test (6 Vitest tests)
     │   ├── solvers/            — curfew-guard (evaluateCurfewGuard), fair-split (computeFairSplit,
     │   │                         poolsFromItems, buildUpiLink), menu-knapsack (optimizeFoodBundle,
     │   │                         pickBestCoupon, computeCouponDiscount), nutrition (estimateNutrition,
@@ -273,7 +274,7 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 | `/treat/[id]` | Battle board (4 options, time-saved badge, copilot bar, X-Ray traces). |
 | `/treat/[id]/vote` | Squad room (real-time presence, diet tags, verification, voting). |
 | `/treat/[id]/confirm` | Confirm split (per-member UPI QR codes, host cap, receipt breakdown). |
-| `/simulator` | Full-page 3D Campus Night Simulator (MapLibre GL + deck.gl, NIT Raipur POV). |
+| `/simulator` | Full-page 3D Campus Night Simulator (Overture 3D Raipur buildings, street-routed 3D riders, hover HUD & `%` counters). |
 | `/restaurants` | Survey-ranked sought-after restaurants, KPI tiles, Delivery MCP, and Dineout venues. |
 | `/menu` | Vertical animated cuisine demand chart, price sensitivity, and survey-sorted kitchens. |
 | `/offers` | Live delivery coupons segmented by campus price sensitivity. |
