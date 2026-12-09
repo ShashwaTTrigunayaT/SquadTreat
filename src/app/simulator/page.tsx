@@ -38,6 +38,7 @@ export default function SimulatorPage() {
   const [playing, setPlaying] = useState(false);
   const [showCounters, setShowCounters] = useState(false);
   const [showAssumptions, setShowAssumptions] = useState(false);
+  const [leftCardOpen, setLeftCardOpen] = useState(false);
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
 
   const rafRef = useRef<number | null>(null);
@@ -119,96 +120,137 @@ export default function SimulatorPage() {
         />
       </div>
 
-      {/* Top-Left HUD: Navigation, OFF/ON Toggle, Camera Presets, Legend */}
-      <div className="absolute top-4 left-4 z-20 flex flex-col gap-2.5 max-w-[360px]">
-        <div className="rounded-xl border border-white/15 bg-slate-950/80 backdrop-blur-md p-3.5 shadow-2xl flex flex-col gap-3 text-slate-100">
-          <div className="flex items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-label text-slate-100 hover:bg-white/20"
-            >
-              ← SquadTreat
-            </Link>
-            <span className="font-mono text-[11px] text-amber-400 font-semibold">
-              NIT RAIPUR
-            </span>
+      {/* Top-Left HUD: Hover-to-open Dropdown Card */}
+      <div
+        className="absolute top-4 left-4 z-20 flex flex-col max-w-[360px]"
+        onMouseEnter={() => setLeftCardOpen(true)}
+        onMouseLeave={() => setLeftCardOpen(false)}
+      >
+        <div className="rounded-xl border border-white/15 bg-slate-950/85 backdrop-blur-md shadow-2xl text-slate-100 overflow-hidden transition-all duration-200">
+          {/* Compact Always-Visible Trigger Bar */}
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-label text-slate-100 hover:bg-white/20 shrink-0"
+              >
+                ← SquadTreat
+              </Link>
+              <button
+                type="button"
+                onClick={() => setLeftCardOpen((o) => !o)}
+                className="flex items-center gap-1.5 text-left min-w-0"
+                aria-expanded={leftCardOpen}
+              >
+                <span className="font-headline text-sm text-white truncate">
+                  3D Night Sim
+                </span>
+                <span
+                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${
+                    policy === "ON"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+                      : "bg-amber-500/20 text-amber-300 border border-amber-400/30"
+                  }`}
+                >
+                  {policy}
+                </span>
+                <span
+                  className={`material-symbols-outlined text-[18px] text-slate-300 transition-transform duration-200 ${
+                    leftCardOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div>
-            <h1 className="font-headline text-lg leading-tight text-white">
-              Campus Night 3D Simulator
-            </h1>
-            <p className="font-body text-xs text-slate-300">
-              Drag to orbit · Right-drag to tilt 3D · Click any building
-            </p>
-          </div>
+          {/* Hover-Expanded Dropdown Controls */}
+          {leftCardOpen && (
+            <div className="px-3.5 pb-3.5 pt-2 border-t border-white/10 flex flex-col gap-3">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h1 className="font-headline text-base leading-tight text-white">
+                    Campus Night 3D Simulator
+                  </h1>
+                  <span className="font-mono text-[10px] text-amber-400 font-semibold">
+                    NIT RAIPUR
+                  </span>
+                </div>
+                <p className="font-body text-[11px] text-slate-300 mt-0.5">
+                  Drag to orbit · Right-drag to tilt 3D · Click any building
+                </p>
+              </div>
 
-          {/* SquadTreat OFF / ON Toggle */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-white/5 border border-white/10">
-            <button
-              type="button"
-              onClick={() => setPolicy("OFF")}
-              className={`px-3 py-1.5 rounded-full font-label text-xs transition ${
-                policy === "OFF"
-                  ? "bg-amber-500 text-slate-950 font-semibold shadow-sm"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              SquadTreat OFF
-            </button>
-            <button
-              type="button"
-              onClick={() => setPolicy("ON")}
-              className={`px-3 py-1.5 rounded-full font-label text-xs transition ${
-                policy === "ON"
-                  ? "bg-emerald-500 text-slate-950 font-semibold shadow-sm"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              SquadTreat ON
-            </button>
-          </div>
+              {/* SquadTreat OFF / ON Toggle */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-white/5 border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setPolicy("OFF")}
+                  className={`px-3 py-1.5 rounded-full font-label text-xs transition ${
+                    policy === "OFF"
+                      ? "bg-amber-500 text-slate-950 font-semibold shadow-sm"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  SquadTreat OFF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPolicy("ON")}
+                  className={`px-3 py-1.5 rounded-full font-label text-xs transition ${
+                    policy === "ON"
+                      ? "bg-emerald-500 text-slate-950 font-semibold shadow-sm"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  SquadTreat ON
+                </button>
+              </div>
 
-          {/* 3D Camera Presets */}
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => flyTo([81.6048, 21.2496], 16.8, 81, 75)}
-              className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
-            >
-              NIT Raipur POV
-            </button>
-            <button
-              type="button"
-              onClick={() => flyTo([81.615, 21.249], 13.7, 60, -22)}
-              className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
-            >
-              All Restaurants
-            </button>
-            <button
-              type="button"
-              onClick={() => flyTo([81.615, 21.249], 13.4, 0, 0)}
-              className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
-            >
-              2D Top-Down
-            </button>
-          </div>
+              {/* 3D Camera Presets */}
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => flyTo([81.6048, 21.2496], 16.8, 81, 75)}
+                  className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
+                >
+                  NIT Raipur POV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => flyTo([81.615, 21.249], 13.7, 60, -22)}
+                  className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
+                >
+                  All Restaurants
+                </button>
+                <button
+                  type="button"
+                  onClick={() => flyTo([81.615, 21.249], 13.4, 0, 0)}
+                  className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[11px] font-label text-slate-100 hover:bg-white/20"
+                >
+                  2D Top-Down
+                </button>
+              </div>
 
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-white/10 text-[11px] font-body text-slate-300">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#14B8A6]" /> NIT Raipur
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#8B5CF6]" /> Dineout
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#FC8019]" /> Delivery
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#10B981]" /> Convoy (ON)
-            </span>
-          </div>
+              {/* Legend */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-white/10 text-[11px] font-body text-slate-300">
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#14B8A6]" /> NIT Raipur
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#8B5CF6]" /> Dineout
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#FC8019]" /> Delivery
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#10B981]" /> Convoy (ON)
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
