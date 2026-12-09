@@ -36,11 +36,11 @@ const CALLBACK_URL =
       : "http://localhost:3000/api/mcp/auth");
 
 interface TokenGlobals {
-  __squadtreatVault?: VaultFile;
-  __squadtreatVaultWrite?: Promise<void>;
+  __squadtreatVaults?: Map<string, VaultFile>;
 }
 
 const store = globalThis as unknown as TokenGlobals;
+const vaults = (store.__squadtreatVaults ??= new Map<string, VaultFile>());
 
 function hasMongo(): boolean {
   return Boolean(
@@ -48,71 +48,46 @@ function hasMongo(): boolean {
   );
 }
 
-async function readLocalVaultFile(): Promise<VaultFile> {
-  try {
-    const text = await fs.readFile(TOKEN_FILE, "utf8");
-    return JSON.parse(text) as VaultFile;
-  } catch {
-    return {};
-  }
+function vaultDocId(userId: string): string {
+  return `oauth_vault:${userId}`;
 }
 
-async function loadVault(): Promise<VaultFile> {
+async function loadVault(userId: string): Promise<VaultFile> {
+  if (!userId) return {};
   if (hasMongo()) {
     try {
       const db = await getMongoDb();
       const col = db.collection<TokenVaultDoc>("mcp_tokens");
-      const doc = await col.findOne({ _id: "oauth_vault" });
+      const doc = await col.findOne({ _id: vaultDocId(userId) });
       if (doc?.vault) {
-        store.__squadtreatVault = doc.vault;
+        vaults.set(userId, doc.vault);
         return doc.vault;
       }
-      // Seed Mongo once from local file if it exists (migrates local dev tokens).
-      const local = await readLocalVaultFile();
-      if (Object.keys(local).length > 0) {
-        await col.updateOne(
-          { _id: "oauth_vault" },
-          { $set: { vault: local, updatedAt: new Date() } },
-          { upsert: true }
-        );
-      }
-      store.__squadtreatVault = local;
-      return local;
+      return vaults.get(userId) ?? {};
     } catch (error) {
-      console.error("[token-store] Mongo load failed, falling back to local vault", error);
+      console.error("[token-store] Mongo load failed, falling back to memory vault", error);
     }
   }
-  if (store.__squadtreatVault) return store.__squadtreatVault;
-  store.__squadtreatVault = await readLocalVaultFile();
-  return store.__squadtreatVault;
+  return vaults.get(userId) ?? {};
 }
 
-async function saveVault(vault: VaultFile): Promise<void> {
-  store.__squadtreatVault = vault;
+async function saveVault(userId: string, vault: VaultFile): Promise<void> {
+  if (!userId) return;
+  vaults.set(userId, vault);
   if (hasMongo()) {
     try {
       const db = await getMongoDb();
       const col = db.collection<TokenVaultDoc>("mcp_tokens");
       await col.updateOne(
-        { _id: "oauth_vault" },
+        { _id: vaultDocId(userId) },
         { $set: { vault, updatedAt: new Date() } },
         { upsert: true }
       );
       return;
     } catch (error) {
-      console.error("[token-store] Mongo save failed, trying local vault", error);
+      console.error("[token-store] Mongo save failed, kept in memory vault", error);
     }
   }
-  const snapshot = JSON.stringify(vault, null, 2);
-  const previous = store.__squadtreatVaultWrite ?? Promise.resolve();
-  const next = previous
-    .catch(() => undefined)
-    .then(() => fs.writeFile(TOKEN_FILE, snapshot, { encoding: "utf8", mode: 0o600 }))
-    .catch((error) => {
-      console.error("[token-store] failed to save OAuth vault", error);
-    });
-  store.__squadtreatVaultWrite = next;
-  await next;
 }
 
 function keyFor(server: McpServerName): "food" | "dineout" {
@@ -126,11 +101,13 @@ function keyFor(server: McpServerName): "food" | "dineout" {
 export class FileOAuthProvider implements OAuthClientProvider {
   private readonly key: "food" | "dineout";
   private readonly serverUrl: URL;
+  private readonly userId: string;
   private authorizationUrl: URL | null = null;
 
-  constructor(server: McpServerName, serverUrl: URL) {
+  constructor(server: McpServerName, serverUrl: URL, userId: string) {
     this.key = keyFor(server);
     this.serverUrl = serverUrl;
+    this.userId = userId;
   }
 
   get redirectUrl(): string {
@@ -159,40 +136,40 @@ export class FileOAuthProvider implements OAuthClientProvider {
   }
 
   async clientInformation(): Promise<OAuthClientInformationMixed | undefined> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     return vault[this.key]?.clientInformation;
   }
 
   async saveClientInformation(
     clientInformation: OAuthClientInformationMixed
   ): Promise<void> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     vault[this.key] = {
       ...(vault[this.key] ?? {}),
       clientInformation,
     };
-    await saveVault(vault);
+    await saveVault(this.userId, vault);
   }
 
   async tokens(): Promise<OAuthTokens | undefined> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     return vault[this.key]?.tokens;
   }
 
   async saveTokens(tokens: OAuthTokens): Promise<void> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     vault[this.key] = { ...(vault[this.key] ?? {}), tokens };
-    await saveVault(vault);
+    await saveVault(this.userId, vault);
   }
 
   async saveCodeVerifier(codeVerifier: string): Promise<void> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     vault[this.key] = { ...(vault[this.key] ?? {}), codeVerifier };
-    await saveVault(vault);
+    await saveVault(this.userId, vault);
   }
 
   async codeVerifier(): Promise<string> {
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     const verifier = vault[this.key]?.codeVerifier;
     if (!verifier) {
       throw new Error(
@@ -216,7 +193,7 @@ export class FileOAuthProvider implements OAuthClientProvider {
     scope: "all" | "client" | "tokens" | "verifier" | "discovery"
   ): Promise<void> {
     if (scope === "discovery") return;
-    const vault = await loadVault();
+    const vault = await loadVault(this.userId);
     if (scope === "all") {
       delete vault[this.key];
     } else {
@@ -227,6 +204,6 @@ export class FileOAuthProvider implements OAuthClientProvider {
       if (scope === "verifier") delete current.codeVerifier;
       vault[this.key] = { ...current };
     }
-    await saveVault(vault);
+    await saveVault(this.userId, vault);
   }
 }

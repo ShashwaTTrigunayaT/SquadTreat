@@ -10,6 +10,7 @@ import { emitTrace, newTraceId } from "@/lib/mcp/trace-bus";
 import { replayToolCall } from "@/lib/mcp/replay-vault";
 import { FileOAuthProvider } from "@/lib/mcp/token-store";
 import { getCachedMcpPayload, setCachedMcpPayload } from "@/lib/mcp-cache";
+import { getRequestUserId } from "@/lib/user-session";
 
 const SERVER_URLS: Record<McpServerName, string> = {
   FOOD: process.env.SWIGGY_FOOD_MCP_URL ?? "https://mcp.swiggy.com/food",
@@ -34,24 +35,28 @@ interface RateLimitState {
 }
 
 interface McpGlobals {
-  __squadtreatClients?: Map<McpServerName, Client>;
-  __squadtreatAuthProviders?: Map<McpServerName, FileOAuthProvider>;
-  __squadtreatConnects?: Map<McpServerName, Promise<Client>>;
+  __squadtreatClients?: Map<string, Client>;
+  __squadtreatAuthProviders?: Map<string, FileOAuthProvider>;
+  __squadtreatConnects?: Map<string, Promise<Client>>;
   __squadtreatLiveQueue?: Promise<unknown>;
   __squadtreatRateLimit?: RateLimitState;
   __squadtreatLastCallAt?: number;
 }
 
 const store = globalThis as unknown as McpGlobals;
-const clients = (store.__squadtreatClients ??= new Map<McpServerName, Client>());
+const clients = (store.__squadtreatClients ??= new Map<string, Client>());
 const providers = (store.__squadtreatAuthProviders ??= new Map<
-  McpServerName,
+  string,
   FileOAuthProvider
 >());
 const connects = (store.__squadtreatConnects ??= new Map<
-  McpServerName,
+  string,
   Promise<Client>
 >());
+
+function scopedKey(userId: string, server: McpServerName): string {
+  return `${userId}:${server}`;
+}
 if (!store.__squadtreatRateLimit) {
   store.__squadtreatRateLimit = { cooldownUntil: 0, lastStatus: null };
 }
@@ -77,21 +82,25 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function getFileAuthProvider(server: McpServerName): FileOAuthProvider {
-  let provider = providers.get(server);
+export function getFileAuthProvider(
+  server: McpServerName,
+  userId: string
+): FileOAuthProvider {
+  const key = scopedKey(userId, server);
+  let provider = providers.get(key);
   if (!provider) {
-    provider = new FileOAuthProvider(server, new URL(SERVER_URLS[server]));
-    providers.set(server, provider);
+    provider = new FileOAuthProvider(server, new URL(SERVER_URLS[server]), userId);
+    providers.set(key, provider);
   }
   return provider;
 }
 
-async function connectClient(server: McpServerName): Promise<Client> {
+async function connectClient(server: McpServerName, userId: string): Promise<Client> {
   const client = new Client(
     { name: "squadtreat", version: "0.1.0" },
     { capabilities: {} }
   );
-  const authProvider = getFileAuthProvider(server);
+  const authProvider = getFileAuthProvider(server, userId);
   const transport = new StreamableHTTPClientTransport(
     new URL(SERVER_URLS[server]),
     { authProvider }
@@ -113,23 +122,33 @@ async function connectClient(server: McpServerName): Promise<Client> {
     throw error;
   }
 
-  clients.set(server, client);
+  clients.set(scopedKey(userId, server), client);
   return client;
 }
 
-export async function getLiveClient(server: McpServerName): Promise<Client> {
-  const existing = clients.get(server);
+export async function getLiveClient(
+  server: McpServerName,
+  explicitUserId?: string
+): Promise<Client> {
+  const userId = explicitUserId ?? (await getRequestUserId());
+  if (!userId) {
+    throw new UnauthorizedError("User session required for Swiggy MCP.");
+  }
+
+  const key = scopedKey(userId, server);
+  const existing = clients.get(key);
   if (existing) return existing;
 
-  const inflight = connects.get(server);
+  const inflight = connects.get(key);
   if (inflight) return inflight;
 
   // Connect sequentially across servers to avoid a handshake burst.
   const connectPromise = (async () => {
     // Ensure FOOD connects before DINEOUT when both are cold.
     if (server === "DINEOUT") {
-      const foodExisting = clients.get("FOOD");
-      const foodInflight = connects.get("FOOD");
+      const foodKey = scopedKey(userId, "FOOD");
+      const foodExisting = clients.get(foodKey);
+      const foodInflight = connects.get(foodKey);
       if (!foodExisting && foodInflight) {
         try {
           await foodInflight;
@@ -138,16 +157,16 @@ export async function getLiveClient(server: McpServerName): Promise<Client> {
         }
       }
     }
-    return connectClient(server);
+    return connectClient(server, userId);
   })();
 
-  connects.set(server, connectPromise);
+  connects.set(key, connectPromise);
   try {
     return await connectPromise;
   } finally {
     // keep the resolved client in `clients`; drop the inflight promise
-    if (connects.get(server) === connectPromise) {
-      connects.delete(server);
+    if (connects.get(key) === connectPromise) {
+      connects.delete(key);
     }
   }
 }

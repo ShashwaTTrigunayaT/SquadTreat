@@ -5,6 +5,11 @@ import {
   getFileAuthProvider,
   getMcpServerUrl,
 } from "@/lib/mcp/client-manager";
+import {
+  USER_SESSION_COOKIE,
+  generateUserId,
+  getRequestUserId,
+} from "@/lib/user-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,7 +30,9 @@ export async function GET(request: Request) {
   );
   const code = url.searchParams.get("code");
 
-  const provider = getFileAuthProvider(server.mcp);
+  const existingUserId = await getRequestUserId();
+  const userId = existingUserId ?? generateUserId();
+  const provider = getFileAuthProvider(server.mcp, userId);
   const serverUrl = getMcpServerUrl(server.mcp);
 
   try {
@@ -35,9 +42,19 @@ export async function GET(request: Request) {
     });
 
     if (result === "AUTHORIZED") {
-      return NextResponse.redirect(
+      const res = NextResponse.redirect(
         new URL(`/?mcp=${server.key}-authorized`, url.origin)
       );
+      if (!existingUserId) {
+        res.cookies.set(USER_SESSION_COOKIE, userId, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 60 * 60 * 24 * 30,
+        });
+      }
+      return res;
     }
 
     const authorizationUrl = provider.consumeAuthorizationUrl();
@@ -51,7 +68,17 @@ export async function GET(request: Request) {
       );
     }
 
-    return NextResponse.redirect(authorizationUrl);
+    const res = NextResponse.redirect(authorizationUrl);
+    if (!existingUserId) {
+      res.cookies.set(USER_SESSION_COOKIE, userId, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+    return res;
   } catch (error) {
     console.error("[api/mcp/auth] OAuth flow failed", error);
     return NextResponse.json(
