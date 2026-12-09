@@ -274,22 +274,20 @@ export default function SimulatorPage() {
         </div>
 
         {showCounters && (
-          <div className="w-[360px] max-w-[92vw] shadow-2xl rounded-lg overflow-hidden">
+          <div className="w-[410px] max-w-[94vw] shadow-2xl rounded-xl overflow-hidden">
             <SimCounters outputs={outputs} />
           </div>
         )}
       </div>
 
-      {/* Bottom-Center HUD: Timeline Play/Pause & Scrubber */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 w-[560px] max-w-[92vw]">
-        <div className="rounded-full border border-white/15 bg-slate-950/85 backdrop-blur-md px-5 py-2.5 shadow-2xl text-slate-100 [&_span]:text-slate-200">
-          <SimControls
-            playing={playing}
-            onPlayPause={() => setPlaying((p) => !p)}
-            currentTime={currentTime}
-            onTimeChange={setCurrentTime}
-          />
-        </div>
+      {/* Bottom-Center HUD: Hover-Expanding Timeline Play/Pause Pill */}
+      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex justify-center max-w-[94vw]">
+        <SimControls
+          playing={playing}
+          onPlayPause={() => setPlaying((p) => !p)}
+          currentTime={currentTime}
+          onTimeChange={setCurrentTime}
+        />
       </div>
 
       {/* Bottom-Left Attribution */}
