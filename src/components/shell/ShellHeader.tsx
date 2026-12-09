@@ -16,8 +16,8 @@ const CAMPUS_LINKS = [
 ];
 
 const ENV_LINKS = [
-  { href: "/api/mcp/auth?provider=food", label: "Authorize Food" },
-  { href: "/api/mcp/auth?provider=dineout", label: "Authorize Dineout" },
+  { href: "/api/mcp/auth?server=food", label: "Authorize Food" },
+  { href: "/api/mcp/auth?server=dineout", label: "Authorize Dineout" },
 ];
 
 const STEP_LABELS = ["Studio", "Battle", "Squad", "Confirm"];
@@ -27,6 +27,8 @@ export function ShellHeader() {
   const router = useRouter();
   const [modeLabel, setModeLabel] = useState("Checking mode…");
   const [isLive, setIsLive] = useState(false);
+  const [foodConnected, setFoodConnected] = useState(true);
+  const [dineoutConnected, setDineoutConnected] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const groupRef = useRef<HTMLDivElement | null>(null);
@@ -52,6 +54,8 @@ export function ShellHeader() {
         if (alive && data?.label) {
           setModeLabel(data.label);
           setIsLive(data.replay === false);
+          setFoodConnected(Boolean(data.foodConnected));
+          setDineoutConnected(Boolean(data.dineoutConnected));
         }
       })
       .catch(() => {});
@@ -238,6 +242,36 @@ export function ShellHeader() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {isLive && (!foodConnected || !dineoutConnected) && (
+        <div className="border-t border-[#FC8019]/20 bg-[#FFF7EF] px-4 py-2">
+          <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-on-surface">
+              <span className="h-2 w-2 rounded-full bg-[#FC8019] animate-pulse shrink-0" />
+              <span className="font-medium">
+                Sign in with your own Swiggy account for live orders, offers &amp; MCP racing:
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!foodConnected && (
+                <a
+                  href="/api/mcp/auth?server=food"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#FC8019] text-white px-3 py-1 font-label font-semibold hover:opacity-95 shadow-xs"
+                >
+                  Connect Swiggy Food →
+                </a>
+              )}
+              {!dineoutConnected && (
+                <a
+                  href="/api/mcp/auth?server=dineout"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#5D3FD3] text-white px-3 py-1 font-label font-semibold hover:opacity-95 shadow-xs"
+                >
+                  Connect Swiggy Dineout →
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </header>

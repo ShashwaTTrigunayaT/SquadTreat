@@ -84,12 +84,13 @@ function delay(ms: number): Promise<void> {
 
 export function getFileAuthProvider(
   server: McpServerName,
-  userId: string
+  userId: string,
+  callbackUrl?: string
 ): FileOAuthProvider {
-  const key = scopedKey(userId, server);
+  const key = callbackUrl ? `${userId}:${server}:${callbackUrl}` : scopedKey(userId, server);
   let provider = providers.get(key);
   if (!provider) {
-    provider = new FileOAuthProvider(server, new URL(SERVER_URLS[server]), userId);
+    provider = new FileOAuthProvider(server, new URL(SERVER_URLS[server]), userId, callbackUrl);
     providers.set(key, provider);
   }
   return provider;
@@ -402,6 +403,19 @@ async function callLiveTool(
   });
 }
 
+const PERSONAL_TOOLS = new Set([
+  "get_addresses",
+  "get_food_orders",
+  "get_food_cart",
+  "update_food_cart",
+  "flush_food_cart",
+  "apply_food_coupon",
+]);
+
+function isPersonalTool(toolName: string): boolean {
+  return PERSONAL_TOOLS.has(toolName);
+}
+
 export interface McpCallOptions {
   treatId?: string;
   phase?: McpPhase;
@@ -438,13 +452,14 @@ export async function callMcpTool(
     if (simulated) {
       payload = await replayToolCall(server, toolName, args);
     } else {
+      const canUseSharedCache = phase === "DISCOVERY" && !isPersonalTool(toolName);
       try {
         payload = await callLiveTool(server, toolName, args);
-        if (phase === "DISCOVERY") {
+        if (canUseSharedCache) {
           void setCachedMcpPayload(server, toolName, args, payload);
         }
       } catch (liveErr) {
-        if (phase === "DISCOVERY") {
+        if (canUseSharedCache) {
           const cached = await getCachedMcpPayload(server, toolName, args);
           if (cached) {
             payload = cached.payload;

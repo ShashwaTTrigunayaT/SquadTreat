@@ -60,7 +60,7 @@ export default async function PartnerPage() {
     { label: "Average party size", value: String(stats.avgPartySize), note: "From stored rooms", noteTone: "text-on-surface-variant", valueTone: "text-on-surface" },
   ];
   return (
-    <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-secondary">
@@ -267,7 +267,7 @@ export default async function PartnerPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
           <div className="lg:col-span-8 p-gutter-lg flex flex-col gap-gutter-md">
-            <header className="flex items-center justify-between">
+            <header className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 className="font-title text-title-md text-on-surface">Incoming group bookings</h2>
                 <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-primary-tint text-on-primary-tint">

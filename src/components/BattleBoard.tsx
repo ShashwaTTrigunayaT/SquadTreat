@@ -391,7 +391,7 @@ export function BattleBoard({ initialRoom }: { initialRoom: TreatRoom }) {
 
       <TreatCopilotBar treatId={room.id} />
 
-      <section className="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden divide-y divide-outline-variant">
+      <section className="hidden md:flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden divide-y divide-outline-variant">
         <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
           <div className="flex flex-wrap items-center gap-2 sm:gap-gutter-sm min-w-0">
             <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">

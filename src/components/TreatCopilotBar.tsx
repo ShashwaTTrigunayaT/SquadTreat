@@ -81,9 +81,9 @@ export function TreatCopilotBar({ treatId }: { treatId: string }) {
 
   return (
     <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
-      <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-sm">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+      <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">
             auto_awesome
           </span>
           <h2 className="font-headline text-headline-md text-on-primary">Treat Copilot</h2>
@@ -92,13 +92,13 @@ export function TreatCopilotBar({ treatId }: { treatId: string }) {
           </span>
         </div>
         {whyWins && (
-          <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-white/20 text-on-primary">
+          <span className="font-mono text-xs sm:text-mono-sm px-2.5 sm:px-gutter-sm py-1 sm:py-gutter-xs rounded-full bg-white/20 text-on-primary max-w-full truncate">
             Leader: {whyWins.best.restaurantName} · {inr(whyWins.best.avgPerHeadInr)}/head
           </span>
         )}
       </header>
 
-      <div className="p-gutter-lg flex flex-col gap-gutter-md">
+      <div className="p-3 sm:p-gutter-lg flex flex-col gap-gutter-md">
         {whyWins && (
           <div className="rounded-xl bg-tertiary-container/30 border border-tertiary/30 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
             <div className="flex flex-col">
@@ -140,12 +140,12 @@ export function TreatCopilotBar({ treatId }: { treatId: string }) {
             </button>
           ))}
         </div>
-        <div className="flex gap-gutter-sm">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-gutter-sm">
           <input
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             placeholder="Or type a change…"
-            className="flex-1 rounded-xl border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary"
+            className="min-w-0 w-full flex-1 rounded-xl border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary"
           />
           <button
             disabled={busy || !message.trim()}
@@ -153,7 +153,7 @@ export function TreatCopilotBar({ treatId }: { treatId: string }) {
               send(message);
               setMessage("");
             }}
-            className="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary hover:bg-primary-container font-label text-label-sm disabled:opacity-50"
+            className="w-full sm:w-auto px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary hover:bg-primary-container font-label text-label-sm disabled:opacity-50 shrink-0"
           >
             Apply
           </button>

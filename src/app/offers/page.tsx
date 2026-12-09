@@ -11,7 +11,7 @@ export default async function OffersPage() {
   const highPct = Math.round((highSens / (survey.n || 1)) * 100);
 
   return (
-    <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
+    <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-gutter-xl py-gutter-md sm:py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-primary">OFFERS · SWIGGY MCP STACK</span>
@@ -57,8 +57,8 @@ export default async function OffersPage() {
       )}
 
       {result.restaurant && (
-        <section className="bg-surface-container-lowest rounded-lg border border-outline-variant px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between gap-gutter-md">
+        <section className="bg-surface-container-lowest rounded-lg border border-outline-variant px-3 sm:px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-on-surface-variant">Kitchen</span>
               <span className="font-headline text-headline-md text-on-surface">{result.restaurant.name}</span>
@@ -77,7 +77,7 @@ export default async function OffersPage() {
       )}
 
       <section className="bg-surface-container-lowest border border-outline-variant shadow-sm overflow-hidden flex flex-col">
-        <header className="px-gutter-lg py-gutter-md bg-primary text-on-primary flex items-center justify-between">
+        <header className="px-3 sm:px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-headline text-headline-md text-on-primary">Available coupons</h2>
           <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs bg-surface-container-lowest text-primary font-semibold">
             {result.coupons.length} tokens
@@ -88,7 +88,7 @@ export default async function OffersPage() {
             No coupons returned for this kitchen right now.
           </div>
         ) : (
-          <div className="p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="p-3 sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {result.coupons.map((c, idx) => {
               const stubThemes = [
                 { stubBg: "bg-[#FC8019]", stubText: "text-white", border: "border-[#FC8019]/40", bodyBg: "bg-[#FFFBF5]" },
@@ -107,7 +107,7 @@ export default async function OffersPage() {
                   }`}
                 >
                   {/* Top Ticket Stub */}
-                  <div className={`${t.stubBg} ${t.stubText} px-5 py-3.5 flex items-center justify-between gap-2`}>
+                  <div className={`${t.stubBg} ${t.stubText} px-3.5 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2`}>
                     <div className="flex flex-col">
                       <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-80">
                         SWIGGY VOUCHER

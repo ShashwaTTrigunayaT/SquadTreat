@@ -32,7 +32,8 @@ export async function GET(request: Request) {
 
   const existingUserId = await getRequestUserId();
   const userId = existingUserId ?? generateUserId();
-  const provider = getFileAuthProvider(server.mcp, userId);
+  const callbackUrl = `${url.origin}/api/mcp/auth`;
+  const provider = getFileAuthProvider(server.mcp, userId, callbackUrl);
   const serverUrl = getMcpServerUrl(server.mcp);
 
   try {

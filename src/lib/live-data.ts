@@ -1,10 +1,12 @@
 import { callMcpTool, getRateLimitState, isReplayMode, McpRateLimitError } from "@/lib/mcp/client-manager";
 import { asArray, asNumber, asRecord, asString } from "@/lib/mcp/payload-utils";
 import { getRoomsCollection, getMongoDb } from "@/lib/mongo";
+import { getRequestUserId } from "@/lib/user-session";
 import type { TreatRoom } from "@/types/squadtreat";
 
-interface FoodAddressCache { __squadtreatFoodAddress?: { addressId: string; label: string } }
+interface FoodAddressCache { __squadtreatFoodAddresses?: Map<string, { addressId: string; label: string }> }
 const foodAddressStore = globalThis as unknown as FoodAddressCache;
+const userAddressMap = (foodAddressStore.__squadtreatFoodAddresses ??= new Map());
 
 export interface LiveResultBase {
   rateLimited: boolean;
@@ -14,7 +16,10 @@ export interface LiveResultBase {
 }
 
 async function resolveAddress(): Promise<{ addressId: string; label: string } | null> {
-  if (foodAddressStore.__squadtreatFoodAddress?.addressId) return foodAddressStore.__squadtreatFoodAddress;
+  const userId = await getRequestUserId();
+  if (!userId) return null;
+  const cached = userAddressMap.get(userId);
+  if (cached?.addressId) return cached;
   const payload = await callMcpTool("FOOD", "get_addresses", {}, { phase: "DISCOVERY" });
   const addresses = asArray(payload.addresses).map(asRecord).filter((e): e is Record<string, unknown> => e !== null);
   const matched = addresses.find((a) => {
@@ -25,7 +30,7 @@ async function resolveAddress(): Promise<{ addressId: string; label: string } | 
   const addressId = asString(matched.id ?? matched.addressId ?? matched.address_id);
   if (!addressId) return null;
   const resolved = { addressId, label: asString(matched.annotation ?? matched.label ?? matched.addressLine, "Saved address") };
-  foodAddressStore.__squadtreatFoodAddress = resolved;
+  userAddressMap.set(userId, resolved);
   return resolved;
 }
 

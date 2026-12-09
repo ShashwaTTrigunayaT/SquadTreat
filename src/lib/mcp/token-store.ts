@@ -102,22 +102,29 @@ export class FileOAuthProvider implements OAuthClientProvider {
   private readonly key: "food" | "dineout";
   private readonly serverUrl: URL;
   private readonly userId: string;
+  private readonly callbackUrl: string;
   private authorizationUrl: URL | null = null;
 
-  constructor(server: McpServerName, serverUrl: URL, userId: string) {
+  constructor(
+    server: McpServerName,
+    serverUrl: URL,
+    userId: string,
+    callbackUrl?: string
+  ) {
     this.key = keyFor(server);
     this.serverUrl = serverUrl;
     this.userId = userId;
+    this.callbackUrl = callbackUrl ?? CALLBACK_URL;
   }
 
   get redirectUrl(): string {
-    return CALLBACK_URL;
+    return this.callbackUrl;
   }
 
   get clientMetadata(): OAuthClientMetadata {
     return {
       client_name: `SquadTreat ${this.key === "food" ? "Food" : "Dineout"} Agent`,
-      redirect_uris: [CALLBACK_URL],
+      redirect_uris: [this.callbackUrl],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
