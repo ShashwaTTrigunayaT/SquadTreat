@@ -12,9 +12,6 @@
   <p align="center">
     Dual-MCP race (Food vs Dineout) · @nitrr.ac.in Email OTP · 500-student NIT Raipur survey · 3D Campus Night Simulator · Fair UPI splitting
   </p>
-  <p align="center">
-    <a href="https://squadtreat.vercel.app"><strong>Live Demo (squadtreat.vercel.app)</strong></a>
-  </p>
   <br/>
 
   <p align="center">
@@ -32,7 +29,7 @@
 
 ## Overview
 
-**SquadTreat** is a Next.js 15 application for the **Swiggy Food for Thought 2.0** hackathon (deployed on Vercel at [squadtreat.vercel.app](https://squadtreat.vercel.app)), grounded in a **500-student NIT Raipur campus dining survey**. It races **Swiggy Dineout** vs **Swiggy Food Delivery** via MCP (OAuth 2.1 PKCE backed by MongoDB Atlas or cached replay vault), verifies NIT Raipur students via real **`@nitrr.ac.in` Gmail OTP**, enforces hostel curfew & nutrition/knapsack constraints, computes veg-safe UPI splits, and simulates campus-wide evening impact in a full-screen 3D night map.
+**SquadTreat** is a local-only Next.js 15 prototype for the **Swiggy Food for Thought 2.0** hackathon, grounded in a **500-student NIT Raipur campus dining survey**. It races **Swiggy Dineout** vs **Swiggy Food Delivery** via MCP (OAuth 2.1 PKCE backed by MongoDB Atlas or cached replay vault), verifies NIT Raipur students via **`@nitrr.ac.in` Gmail OTP**, enforces hostel curfew & nutrition/knapsack constraints, computes veg-safe UPI splits, and simulates campus-wide evening impact in a full-screen 3D night map.
 
 ### Key Capabilities
 
