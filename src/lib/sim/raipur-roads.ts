@@ -135,6 +135,8 @@ function nearestRoadNode(pt: LngLat): string {
   return best;
 }
 
+const ROUTE_CACHE = new Map<string, LngLat[]>();
+
 /**
  * Returns a street-network polyline connecting `from` -> nearest Raipur road node
  * -> Dijkstra shortest path -> `to`'s nearest road node -> `to`.
@@ -142,6 +144,10 @@ function nearestRoadNode(pt: LngLat): string {
  * roads cleanly at 90° rather than diagonally cutting across city blocks.
  */
 export function routeOnRaipurRoads(from: LngLat, to: LngLat): LngLat[] {
+  const key = `${from[0].toFixed(4)},${from[1].toFixed(4)}>${to[0].toFixed(4)},${to[1].toFixed(4)}`;
+  const cached = ROUTE_CACHE.get(key);
+  if (cached) return cached;
+
   const startId = nearestRoadNode(from);
   const endId = nearestRoadNode(to);
 
@@ -197,9 +203,11 @@ export function routeOnRaipurRoads(from: LngLat, to: LngLat): LngLat[] {
   ];
 
   // Deduplicate adjacent identical points
-  return pts.filter(
+  const result = pts.filter(
     (p, i) => i === 0 || Math.abs(p[0] - pts[i - 1][0]) > 1e-6 || Math.abs(p[1] - pts[i - 1][1]) > 1e-6,
   );
+  ROUTE_CACHE.set(key, result);
+  return result;
 }
 
 export const RAIPUR_CORRIDOR_POINTS: LngLat[] = ROAD_NODES.map((n) => n.coord);

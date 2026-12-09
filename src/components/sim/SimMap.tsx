@@ -161,115 +161,37 @@ export default function SimMap({
     return { venueVisits: vMap, nodeDemand: nMap };
   }, [active]);
 
-  const layers = useMemo(() => {
-    if (mapSession === 0) return [];
-    // Long-Exposure Night Street Streaks (TripsLayer following Raipur street graph)
-    const tripData = movingEvents.map((e) => {
-      const origin = nodes.find((n) => n.id === e.originNodeId) ?? nodes[0];
-      const venue = e.venueId ? venues.find((v) => v.id === e.venueId) : null;
-      const isDelivery = e.type === "delivery-trip";
-      const venuePt: [number, number] = venue
-        ? [snappedVenues[venue.id]?.lng ?? venue.lng, snappedVenues[venue.id]?.lat ?? venue.lat]
-        : [origin.lng, origin.lat];
-      const originPt: [number, number] = [origin.lng, origin.lat];
-      const from = isDelivery ? venuePt : originPt;
-      const to = isDelivery ? originPt : venuePt;
-      const path = routeOnRaipurRoads(from, to);
-      const step = 45 / Math.max(1, path.length - 1);
-      const timestamps = path.map((_, idx) => e.t + idx * step);
-      return { path, timestamps, isDelivery, channel: e.channel, count: e.count };
-    });
-
-    const animatedTripsLayer = new TripsLayer({
-      id: "rider-trips-animated",
-      data: tripData,
-      getPath: (d) => d.path,
-      getTimestamps: (d) => d.timestamps,
-      getColor: (d) =>
-        d.isDelivery
-          ? policy === "ON"
-            ? [52, 211, 153]
-            : [252, 128, 25]
-          : d.channel === "DINEOUT"
-            ? [167, 139, 250]
-            : [251, 191, 36],
-      opacity: 0.92,
-      widthMinPixels: policy === "ON" ? 6 : 4,
-      rounded: true,
-      trailLength: 32,
-      currentTime,
-      pickable: false,
-    });
-
-    // True 3D sculpted motorbike + delivery partner meshes gliding along exact road headings
-    const activeRiders = tripData
-      .filter((d) => d.isDelivery)
-      .map((d) => {
-        const startT = d.timestamps[0] ?? 0;
-        const endT = d.timestamps[d.timestamps.length - 1] ?? startT + 45;
-        const frac = Math.min(1, Math.max(0, (currentTime - startT) / Math.max(0.01, endT - startT)));
-        const segFloat = frac * (d.path.length - 1);
-        const segIdx = Math.min(d.path.length - 2, Math.max(0, Math.floor(segFloat)));
-        const t = segFloat - segIdx;
-        const p0 = d.path[segIdx] ?? d.path[0];
-        const p1 = d.path[segIdx + 1] ?? p0;
-        const lng = p0[0] + (p1[0] - p0[0]) * t;
-        const lat = p0[1] + (p1[1] - p0[1]) * t;
-        const dLng = (p1[0] - p0[0]) * Math.cos((lat * Math.PI) / 180);
-        const dLat = p1[1] - p0[1];
-        const bearingDeg = (Math.atan2(dLng, dLat) * 180) / Math.PI;
-        const scale = policy === "ON" ? Math.min(11, 8 + d.count * 0.65) : 7.2;
+  // Precompute all street-routed trips once per timeline/policy/snapping (zero per-frame Dijkstra)
+  const allTrips = useMemo(() => {
+    return timeline
+      .filter((e) => e.type === "delivery-trip" || e.type === "venue-visit")
+      .map((e) => {
+        const origin = nodes.find((n) => n.id === e.originNodeId) ?? nodes[0];
+        const venue = e.venueId ? venues.find((v) => v.id === e.venueId) : null;
+        const isDelivery = e.type === "delivery-trip";
+        const venuePt: [number, number] = venue
+          ? [snappedVenues[venue.id]?.lng ?? venue.lng, snappedVenues[venue.id]?.lat ?? venue.lat]
+          : [origin.lng, origin.lat];
+        const originPt: [number, number] = [origin.lng, origin.lat];
+        const from = isDelivery ? venuePt : originPt;
+        const to = isDelivery ? originPt : venuePt;
+        const path = routeOnRaipurRoads(from, to);
+        const step = 45 / Math.max(1, path.length - 1);
+        const timestamps = path.map((_, idx) => e.t + idx * step);
         return {
-          position: [lng, lat, 0] as [number, number, number],
-          yawDeg: -bearingDeg,
-          scale,
+          startT: e.t,
+          endT: e.t + 45,
+          path,
+          timestamps,
+          isDelivery,
+          channel: e.channel,
+          count: e.count,
         };
       });
+  }, [timeline, venues, nodes, snappedVenues]);
 
-    const riderBike3dLayer = new SimpleMeshLayer({
-      id: "moving-3d-delivery-riders",
-      data: activeRiders,
-      mesh: policy === "ON" ? SWIGGY_SCOOTER_MESH_ON : SWIGGY_SCOOTER_MESH_OFF,
-      getPosition: (d) => d.position,
-      getColor: [255, 255, 255, 255],
-      getOrientation: (d) => [0, d.yawDeg, 0],
-      getScale: (d) => [d.scale, d.scale, d.scale],
-      material: {
-        ambient: 0.55,
-        diffuse: 0.75,
-        shininess: 48,
-        specularColor: [255, 235, 200],
-      },
-      pickable: false,
-    });
-
-    // Subtle rooftop height highlight pulse on actively visited restaurants (no flat ground layer)
-    const activePulse = 0.75 + 0.25 * Math.sin(currentTime * 0.45);
-    const activeVenues = venues.filter((v) => (venueVisits.get(v.id) ?? 0) > 0);
-    const activeBeaconLabels = new TextLayer<Venue>({
-      id: "active-venue-pulse-tags",
-      data: activeVenues,
-      getPosition: (d) => {
-        const [lng, lat, z] = venueCoord(d);
-        return [lng, lat, z + 3];
-      },
-      getText: (d) => `${venueVisits.get(d.id) ?? 0} squads`,
-      getSize: 10,
-      getColor: (d) =>
-        d.channel === "DINEOUT"
-          ? [221, 214, 254, Math.round(240 * activePulse)]
-          : [254, 215, 170, Math.round(240 * activePulse)],
-      getPixelOffset: [0, 10],
-      background: true,
-      getBackgroundColor: [15, 23, 42, 200],
-      backgroundPadding: [5, 2],
-      billboard: true,
-      fontFamily: "JetBrains Mono, monospace",
-      fontWeight: 600,
-      pickable: false,
-    });
-
-    // 7. Floating Night Labels (only top 10 active/rated venues to avoid label pileup; hover any building for full details)
+  // Static campus & venue labels (not rebuilt on every currentTime animation tick)
+  const staticLabels = useMemo(() => {
     const featuredVenues = [...venues]
       .sort((a, b) => {
         const va = venueVisits.get(a.id) ?? 0;
@@ -314,14 +236,82 @@ export default function SimMap({
       fontWeight: 600,
     });
 
+    return { venueLabels, nodeLabels };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [venues, nodes, snappedVenues, venueVisits]);
+
+  const layers = useMemo(() => {
+    if (mapSession === 0) return [];
+
+    // GPU-filtered TripsLayer (static `data: allTrips`, only `currentTime` uniform updates!)
+    const animatedTripsLayer = new TripsLayer({
+      id: "rider-trips-animated",
+      data: allTrips,
+      getPath: (d) => d.path,
+      getTimestamps: (d) => d.timestamps,
+      getColor: (d) =>
+        d.isDelivery
+          ? policy === "ON"
+            ? [52, 211, 153]
+            : [252, 128, 25]
+          : d.channel === "DINEOUT"
+            ? [167, 139, 250]
+            : [251, 191, 36],
+      opacity: 0.92,
+      widthMinPixels: policy === "ON" ? 6 : 4,
+      rounded: true,
+      trailLength: 32,
+      currentTime,
+      pickable: false,
+    });
+
+    // True 3D sculpted motorbike + delivery partner meshes gliding along exact road headings
+    const activeRiders = allTrips
+      .filter((d) => d.isDelivery && d.startT <= currentTime && currentTime <= d.endT)
+      .map((d) => {
+        const frac = Math.min(1, Math.max(0, (currentTime - d.startT) / 45));
+        const segFloat = frac * (d.path.length - 1);
+        const segIdx = Math.min(d.path.length - 2, Math.max(0, Math.floor(segFloat)));
+        const t = segFloat - segIdx;
+        const p0 = d.path[segIdx] ?? d.path[0];
+        const p1 = d.path[segIdx + 1] ?? p0;
+        const lng = p0[0] + (p1[0] - p0[0]) * t;
+        const lat = p0[1] + (p1[1] - p0[1]) * t;
+        const dLng = (p1[0] - p0[0]) * Math.cos((lat * Math.PI) / 180);
+        const dLat = p1[1] - p0[1];
+        const bearingDeg = (Math.atan2(dLng, dLat) * 180) / Math.PI;
+        const scale = policy === "ON" ? Math.min(11, 8 + d.count * 0.65) : 7.2;
+        return {
+          position: [lng, lat, 0] as [number, number, number],
+          yawDeg: -bearingDeg,
+          scale,
+        };
+      });
+
+    const riderBike3dLayer = new SimpleMeshLayer({
+      id: "moving-3d-delivery-riders",
+      data: activeRiders,
+      mesh: policy === "ON" ? SWIGGY_SCOOTER_MESH_ON : SWIGGY_SCOOTER_MESH_OFF,
+      getPosition: (d) => d.position,
+      getColor: [255, 255, 255, 255],
+      getOrientation: (d) => [0, d.yawDeg, 0],
+      getScale: (d) => [d.scale, d.scale, d.scale],
+      material: {
+        ambient: 0.55,
+        diffuse: 0.75,
+        shininess: 48,
+        specularColor: [255, 235, 200],
+      },
+      pickable: false,
+    });
+
     return [
       animatedTripsLayer,
       riderBike3dLayer,
-      activeBeaconLabels,
-      nodeLabels,
-      venueLabels,
+      staticLabels.nodeLabels,
+      staticLabels.venueLabels,
     ];
-  }, [mapSession, venues, nodes, movingEvents, currentTime, policy, venueVisits, snappedVenues]);
+  }, [mapSession, allTrips, currentTime, policy, staticLabels]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -513,38 +503,7 @@ export default function SimMap({
           );
         }
 
-        if (!map.getLayer("overture-3d-building-parts")) {
-          map.addLayer(
-            {
-              id: "overture-3d-building-parts",
-              source: "overture-buildings",
-              "source-layer": "building_part",
-              type: "fill-extrusion",
-              minzoom: 12,
-              paint: {
-                "fill-extrusion-color": "#2f4161",
-                "fill-extrusion-height": [
-                  "max",
-                  [
-                    "*",
-                    [
-                      "coalesce",
-                      ["get", "height"],
-                      ["*", ["coalesce", ["get", "num_floors"], 4], 3.5],
-                      14,
-                    ],
-                    2.4,
-                  ],
-                  26,
-                ],
-                "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
-                "fill-extrusion-vertical-gradient": true,
-                "fill-extrusion-opacity": 0.92,
-              },
-            },
-            labelLayerId,
-          );
-        }
+        // Skip overture-3d-building-parts duplicate pass for smooth 60fps performance
 
         if (!map.getSource("highlighted-real-buildings")) {
           map.addSource("highlighted-real-buildings", {
