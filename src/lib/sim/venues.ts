@@ -47,6 +47,58 @@ function extractImageUrl(r: Record<string, unknown> | null | undefined): string 
   return null;
 }
 
+const RAIPUR_AREA_CENTERS: Array<[string, number, number]> = [
+  ["samta", 21.2465, 81.6095],
+  ["tatibandh", 21.2585, 81.5765],
+  ["civil lines", 21.256, 81.629],
+  ["kota", 21.2535, 81.5985],
+  ["dharsiwa", 21.262, 81.615],
+  ["devendra", 21.2435, 81.6255],
+  ["moudhapara", 21.2495, 81.635],
+  ["shankar", 21.246, 81.651],
+  ["baijnathpara", 21.2445, 81.6365],
+  ["city centre", 21.2455, 81.6445],
+  ["pandri", 21.248, 81.618],
+  ["amanaka", 21.2505, 81.592],
+  ["aminpara", 21.2425, 81.6295],
+  ["phool chowk", 21.2488, 81.6295],
+  ["ge road", 21.249, 81.611],
+  ["g e road", 21.249, 81.611],
+  ["mfc", 21.2468, 81.621],
+  ["mahaveer", 21.236, 81.6435],
+  ["fafadih", 21.2575, 81.634],
+  ["ramsagar", 21.253, 81.622],
+  ["sadar", 21.245, 81.6335],
+  ["bhatagaon", 21.229, 81.626],
+  ["katora", 21.2405, 81.637],
+  ["telibandha", 21.2415, 81.633],
+  ["marine drive", 21.241, 81.641],
+];
+
+function coordsForArea(name: string, areaName: unknown): { lat: number; lng: number } {
+  const area = String(areaName ?? "").trim().toLowerCase();
+  let baseLat = 21.2497;
+  let baseLng = 81.605;
+  for (const [key, lat, lng] of RAIPUR_AREA_CENTERS) {
+    if (area.includes(key)) {
+      baseLat = lat;
+      baseLng = lng;
+      break;
+    }
+  }
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) {
+    h ^= name.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const u1 = ((h >>> 0) % 1000) / 1000 - 0.5;
+  const u2 = (((h >>> 10) >>> 0) % 1000) / 1000 - 0.5;
+  return {
+    lat: baseLat + u1 * 0.0045,
+    lng: baseLng + u2 * 0.0055,
+  };
+}
+
 function loadGeo(): Geo[] {
   try {
     const p = path.join(process.cwd(), "data", "venue-geo.json");
@@ -135,7 +187,7 @@ export async function loadSimVenues(): Promise<Venue[]> {
       .collection("mcp_cache")
       .find({ tool: { $in: ["search_restaurants_dineout", "search_restaurants"] } })
       .sort({ updatedAt: -1 })
-      .limit(20)
+      .limit(100)
       .toArray();
     for (const doc of mcpDocs as any[]) {
       const list = Array.isArray(doc?.payload?.restaurants) ? doc.payload.restaurants : [];
@@ -154,9 +206,9 @@ export async function loadSimVenues(): Promise<Venue[]> {
         const g = geoMap.get(name.toLowerCase());
         const latVal = Number(r?.lat ?? r?.latitude ?? r?.location?.lat);
         const lngVal = Number(r?.lng ?? r?.longitude ?? r?.location?.lng ?? r?.lon);
-        const lat = Number.isFinite(latVal) && latVal !== 0 ? latVal : g?.lat;
-        const lng = Number.isFinite(lngVal) && lngVal !== 0 ? lngVal : g?.lng;
-        if (lat == null || lng == null) continue;
+        const areaCoords = coordsForArea(name, r?.areaName ?? r?.locality ?? r?.area);
+        const lat = Number.isFinite(latVal) && latVal !== 0 ? latVal : (g?.lat ?? areaCoords.lat);
+        const lng = Number.isFinite(lngVal) && lngVal !== 0 ? lngVal : (g?.lng ?? areaCoords.lng);
         seen.add(name);
         const rawRating = typeof r?.rating === "object" ? r.rating?.value : r?.avgRating ?? r?.rating;
         const costMatch = String(r?.costForTwo ?? r?.cost_for_two ?? "").match(/(\d+)/);
