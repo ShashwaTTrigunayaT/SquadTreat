@@ -10,7 +10,10 @@
   </pre>
   <h3 align="center">Swiggy Campus Treat Prototype — SquadTreat</h3>
   <p align="center">
-    Dual-MCP race (Food vs Dineout) · 500-student NIT Raipur survey · 3D Campus Night Simulator · Fair UPI splitting
+    Dual-MCP race (Food vs Dineout) · @nitrr.ac.in Email OTP · 500-student NIT Raipur survey · 3D Campus Night Simulator · Fair UPI splitting
+  </p>
+  <p align="center">
+    <a href="https://squadtreat.vercel.app"><strong>Live Demo (squadtreat.vercel.app)</strong></a>
   </p>
   <br/>
 
@@ -29,7 +32,7 @@
 
 ## Overview
 
-**SquadTreat** is a local-only Next.js 15 prototype for the **Swiggy Food for Thought 2.0** hackathon, grounded in a **500-student NIT Raipur campus dining survey** (`SquadTreat.csv`). It races **Swiggy Dineout** vs **Swiggy Food Delivery** via MCP (OAuth 2.1 PKCE or cached replay vault), enforces hostel curfew & nutrition/knapsack constraints, verifies student squads in real time, computes veg-safe UPI splits, and simulates campus-wide evening impact in a full-screen 3D night map.
+**SquadTreat** is a Next.js 15 application for the **Swiggy Food for Thought 2.0** hackathon (deployed on Vercel at [squadtreat.vercel.app](https://squadtreat.vercel.app)), grounded in a **500-student NIT Raipur campus dining survey**. It races **Swiggy Dineout** vs **Swiggy Food Delivery** via MCP (OAuth 2.1 PKCE backed by MongoDB Atlas or cached replay vault), verifies NIT Raipur students via real **`@nitrr.ac.in` Gmail OTP**, enforces hostel curfew & nutrition/knapsack constraints, computes veg-safe UPI splits, and simulates campus-wide evening impact in a full-screen 3D night map.
 
 ### Key Capabilities
 
@@ -37,7 +40,7 @@
 |---|---|---|
 | **Treat generation & solvers** | Swiggy Food + Dineout MCP, `curfew-guard`, `menu-knapsack`, `nutrition` | Parallel race returning 4 archetypes (`DINEOUT_VALUE`, `DINEOUT_VIBE`, `HOSTEL_FEAST`, `HYBRID_CURFEW_SPLIT`) |
 | **Animated Treat Race** | `DuelReplay` + Framer Motion | Full-page winding dual-lane Food vs Dineout race revealing the top recommended option |
-| **Squad verification & copilot** | SSE (`/stream`) + MongoDB rooms + `copilot-mutator` | Real-time voting, diet/verification updates, and natural-language refinements |
+| **Squad verification & copilot** | `@nitrr.ac.in` Gmail OTP (`nodemailer`), SSE (`/stream`), MongoDB | Real student email OTP verification, host claim & kick controls, live voting, and copilot refinements |
 | **Fair UPI split** | `fair-split` + `qrcode.react` | Per-member UPI QR codes (`squadtreat@upi`), Dutch or host-capped splits, veg-safe allocation |
 | **500-student NITRR survey** | `nitrr_campus_dining_500.csv` + `src/lib/survey.ts` | Calibrates Studio defaults, Menu/Offers/Orders/Rewards/Partner/Restaurants, Landing, and 3D Simulator |
 | **Campus Night 3D Simulator** | MapLibre GL + deck.gl (`PolygonLayer`, `ArcLayer`, `PathLayer`) | Full-page nighttime 3D NIT Raipur POV comparing SquadTreat OFF vs ON & Gate 1 Convoys |
@@ -51,8 +54,8 @@
 1. **Landing (`/`)** — Hero over `public/screen.jpeg`, live room preview from MongoDB, 3 quick-start scenarios, Swiggy MCP channel summary, and the **NIT Raipur Campus Survey (`n = 500`)** proof band.
 2. **Treat Studio (`/studio`)** — Prefilled from `/api/survey` (`6` guests, `₹268/head`, `5` hostel-curfew members, real NITRR hostels & anchors). Supports natural-language prompts (`parseTreatPromptAsync`) and structured controls (`DUTCH`, `HOST_CAPPED`, `HOST_PAYS`).
 3. **Parallel MCP Race (`/treat/[id]/race`)** — Runs `food-feast-agent` and `dineout-scout` in parallel, rendered as a full-page dual-lane winding race (`DuelReplay`) with human-readable stages and a winner reveal card before entering the Battle Board.
-4. **Battle Board (`/treat/[id]`)** — Compares 4 generated options (`DINEOUT_VALUE`, `DINEOUT_VIBE`, `HOSTEL_FEAST`, `HYBRID_CURFEW_SPLIT`), displays `~22.4m saved vs 26.4m campus baseline`, supports host voting, live `TreatCopilotBar` refinements (`/api/treat/[id]/refine`), and `McpXRayDrawer` trace inspection.
-5. **Squad Room (`/treat/[id]/vote`)** — Real-time SSE room (`/api/treat/[id]/stream`) where friends join, set `VEG` / `NON_VEG` diet, vote, and 1-tap verify Student Rewards (`SQUAD_VERIFY_THRESHOLD = 0.75` unlocks `STUDENT_BASE_DISCOUNT = 20%` + `SQUAD_BONUS_DISCOUNT = 5%`).
+4. **Battle Board (`/treat/[id]`)** — Compares 4 generated options with real venue photography, `StageStepper` navigation, `~22.4m saved vs 26.4m campus baseline`, host voting, live `TreatCopilotBar` refinements (`/api/treat/[id]/refine`), and `McpXRayDrawer` trace inspection.
+5. **Squad Room (`/treat/[id]/vote`)** — Real-time SSE room (`/api/treat/[id]/stream`) where friends join with `@nitrr.ac.in` Email OTP verification (or join unverified without Student Rewards), optionally claim host (removing the seeded placeholder host and unlocking **Kick** controls), set `VEG` / `NON_VEG` diet, and vote (`SQUAD_VERIFY_THRESHOLD = 0.75` unlocks `STUDENT_BASE_DISCOUNT = 20%` + `SQUAD_BONUS_DISCOUNT = 5%`).
 6. **Confirm & Fair Split (`/treat/[id]/confirm`)** — Computes veg-safe per-person shares (`computeFairSplit`), applies host cap if set, generates per-member UPI deep-link QR codes (`buildUpiLink` → `squadtreat@upi`), and executes safely (`/api/treat/[id]/execute`, cart-only for Food / gated for Dineout).
 
 ---
@@ -89,7 +92,7 @@
 │   ├── campus-geo.json         — 10 NIT Raipur nodes (Gate 1, Sirpur, Mainpat, Chitrakot, Malhar,
 │   │                             Kotumsar, Tirathgarh, Girls Hostels, Kota, Samta) with exact nodeCounts/500
 │   └── venue-geo.json          — 11 Raipur restaurant coordinates across 7 localities
-├── SquadTreat.csv              — 500-student NIT Raipur campus dining survey dataset
+├── survey/                   — Placeholder folder for local survey CSVs (raw *.csv gitignored)
 ├── public/
 │   ├── maplibre-gl-worker.mjs  — Local MapLibre GL web worker
 │   └── screen.jpeg             — Landing hero image
@@ -205,6 +208,8 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 | `GEMINI_API_KEY` | (optional) | Enables Gemini structured-output parser (falls back to deterministic). |
 | `MONGO_ATLAS_URL` | (required) | MongoDB Atlas connection string. |
 | `MONGO_DB_NAME` | `squadtreat` | Separate DB in the same cluster. |
+| `GMAIL_USER` | (required for OTP) | Gmail sender address for `@nitrr.ac.in` OTP emails. |
+| `GMAIL_APP_PASSWORD` | (required for OTP) | Gmail App Password for `nodemailer` SMTP. |
 | `ALLOW_LIVE_BOOKING` | `false` | Hard safety guard. Keep `false`. |
 
 ---
@@ -212,7 +217,7 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 ## Modes, OAuth & Demo Director
 
 * **Cached (default, `USE_REPLAY_VAULT=true`)** — uses recorded Raipur MCP snapshot data (`src/lib/mcp/replay-data.ts`). Full end-to-end demo with zero rate-limit risk.
-* **Live (`USE_REPLAY_VAULT=false`)** — requires both Swiggy MCP servers authorized via `/api/mcp/auth?provider=food` and `?provider=dineout` (OAuth 2.1 PKCE, tokens saved in `.mcp-tokens.json`).
+* **Live (`USE_REPLAY_VAULT=false`)** — requires both Swiggy MCP servers authorized via `/api/mcp/auth?provider=food` and `?provider=dineout` (OAuth 2.1 PKCE; tokens and PKCE verifiers persist in MongoDB Atlas `mcp_tokens` on deployment, or `.mcp-tokens.json` locally).
 * **Demo Director (`DemoDirectorBand`)** — Hidden by default; append `?demo=1` or press `Ctrl+Shift+D` to toggle quick demo actions (verify +2 members, host cap, reset room, step shortcuts).
 
 ---
@@ -235,7 +240,9 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 | `GET` | `/api/mcp/auth` | OAuth 2.1 PKCE start + callback (`?provider=food\|dineout`). |
 | `POST` | `/api/treat/generate` | Runs Food + Dineout agents in parallel, builds 4 options, persists room in MongoDB. |
 | `GET` | `/api/treat/[id]` | Fetch a treat room. |
-| `POST` | `/api/treat/[id]/vote` | Join room, update diet/verification, cast vote, or set host cap / split mode. |
+| `POST` | `/api/treat/[id]/vote` | Join room, update diet/profile, claim host (verified only), kick member (host only), cast vote, or set split mode. |
+| `POST` | `/api/treat/[id]/verify/request` | Sends a 6-digit OTP via Gmail SMTP to an `@nitrr.ac.in` email (pre-join or in-room). |
+| `POST` | `/api/treat/[id]/verify/confirm` | Verifies the 6-digit OTP from MongoDB `email_otps`, marks member verified, and recalculates splits. |
 | `POST` | `/api/treat/[id]/refine` | Natural-language copilot refinement of options. |
 | `POST` | `/api/treat/[id]/execute` | Executes the chosen option (cart-only Food; free reservation Dineout live). |
 | `POST` | `/api/treat/[id]/reset` | Resets demo room state. |
@@ -251,6 +258,8 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 * **`rooms`**: `{ _id, id, brief, options, members, verification, execution, parallelRace, traces, createdAt, updatedAt }`
 * **`partner_snapshots`**: `{ key, restaurantName, source, fetchedAt, slots[], bookings[], note }` (6h freshness TTL)
 * **`mcp_cache`**: `{ key, server, tool, args, payload, fetchedAt, updatedAt }` (persists every live `DISCOVERY` MCP response via `src/lib/mcp-cache.ts` and serves it automatically on 429/cooldown/error)
+* **`mcp_tokens`**: `{ _id: "oauth_vault", vault: { food, dineout }, updatedAt }` (persists Swiggy MCP OAuth tokens and PKCE verifiers across Vercel serverless invocations)
+* **`email_otps`**: `{ _id: "${roomId}:${memberId}", email, otpHash, attempts, expiresAt, createdAt }` (10-minute TTL index for `@nitrr.ac.in` verification)
 
 ---
 
@@ -285,5 +294,5 @@ npm test             # vitest run (6/6 tests in src/lib/sim/engine.test.ts)
 ---
 
 <div align="center">
-  <sub>SquadTreat · Swiggy Food for Thought 2.0 · Local-only prototype</sub>
+  <sub>SquadTreat · Swiggy Food for Thought 2.0 · NIT Raipur</sub>
 </div>
