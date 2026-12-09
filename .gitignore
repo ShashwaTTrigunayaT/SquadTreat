@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+.env
+.env.local
+.env*.local
+.mcp-tokens.json
+.squadtreat-state.json
+*.tsbuildinfo
+.DS_Store
+
+.vercel
+.env*

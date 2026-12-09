@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320">
+  <defs>
+    <linearGradient id="g31" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#g31)"/>
+  <rect x="60" y="82" width="90" height="110" rx="45" fill="#F0FDFA" stroke="#0D9488" stroke-width="2" opacity="0.65"/>
+<rect x="195" y="82" width="90" height="110" rx="45" fill="#F0FDFA" stroke="#0D9488" stroke-width="2" opacity="0.65"/>
+<rect x="330" y="82" width="90" height="110" rx="45" fill="#F0FDFA" stroke="#0D9488" stroke-width="2" opacity="0.65"/>
+  <rect x="0" y="210" width="480" height="110" fill="#134E4A" opacity="0.08"/>
+  <!-- Dining table & chairs -->
+  <rect x="130" y="205" width="220" height="14" rx="4" fill="#134E4A" opacity="0.85"/>
+  <rect x="232" y="219" width="16" height="52" fill="#134E4A" opacity="0.75"/>
+  <rect x="190" y="268" width="100" height="8" rx="3" fill="#134E4A" opacity="0.75"/>
+  <circle cx="190" cy="197" r="10" fill="#0D9488" opacity="0.85"/>
+  <circle cx="240" cy="194" r="12" fill="#2DD4BF" opacity="0.9"/>
+  <circle cx="290" cy="197" r="10" fill="#0D9488" opacity="0.85"/>
+  <line x1="103" y1="0" x2="103" y2="60" stroke="#134E4A" stroke-width="2" opacity="0.5"/>
+    <circle cx="103" cy="72" r="22" fill="#0D9488" opacity="0.18"/>
+    <path d="M91 66 Q103 54 115 66 Z" fill="#134E4A"/>
+    <circle cx="103" cy="68" r="4" fill="#FEF08A"/>
+<line x1="233" y1="0" x2="233" y2="78" stroke="#134E4A" stroke-width="2" opacity="0.5"/>
+    <circle cx="233" cy="90" r="22" fill="#0D9488" opacity="0.18"/>
+    <path d="M221 84 Q233 72 245 84 Z" fill="#134E4A"/>
+    <circle cx="233" cy="86" r="4" fill="#FEF08A"/>
+<line x1="363" y1="0" x2="363" y2="42" stroke="#134E4A" stroke-width="2" opacity="0.5"/>
+    <circle cx="363" cy="54" r="22" fill="#0D9488" opacity="0.18"/>
+    <path d="M351 48 Q363 36 375 48 Z" fill="#134E4A"/>
+    <circle cx="363" cy="50" r="4" fill="#FEF08A"/>
+  <rect x="18" y="266" width="444" height="38" rx="6" fill="#0F172A" opacity="0.82"/>
+  <text x="32" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">The Brew Room</text>
+  <text x="448" y="290" text-anchor="end" font-family="monospace" font-size="11" fill="#2DD4BF">RAIPUR VENUE</text>
+</svg>

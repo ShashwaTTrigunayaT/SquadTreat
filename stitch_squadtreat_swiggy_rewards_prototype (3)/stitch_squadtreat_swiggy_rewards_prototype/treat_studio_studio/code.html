@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treat Studio — SquadTreat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C2410C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FC8019',
+        'on-primary-container': '#111827',
+        'primary-tint': '#FFF7ED',
+        'on-primary-tint': '#C2410C',
+        'secondary': '#5D3FD3',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F3FF',
+        'on-secondary-container': '#4C1D95',
+        'tertiary': '#047857',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#ECFDF5',
+        'on-tertiary-container': '#065F46',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7F7F8',
+        'on-background': '#111827',
+        'surface': '#F7F7F8',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F4F6',
+        'surface-container': '#E5E7EB',
+        'surface-container-high': '#D1D5DB',
+        'on-surface': '#111827',
+        'on-surface-variant': '#4B5563',
+        'outline': '#6B7280',
+        'outline-variant': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@600;700&amp;family=Geist+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#" class="flex items-center gap-gutter-sm shrink-0">
+            <span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">SquadTreat</span>
+          </a>
+          <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs shrink-0">
+            <a href="#studio" data-design-text-token="label-lg" class="font-label text-label-lg text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-tint">Studio</a>
+            <a href="#rewards" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs">Rewards</a>
+            <a href="#partner" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs">Partner</a>
+          </nav>
+        </div>
+
+        <!-- Step Indicator -->
+        <nav aria-label="Treat flow steps" class="hidden lg:flex items-center gap-gutter-xs shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary">1. Studio</span>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant">2. Battle</span>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant">3. Squad</span>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant">4. Confirm</span>
+        </nav>
+
+        <!-- Mode Pill + X-Ray HUD Trigger -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container shrink-0">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">REPLAY (recorded snapshot)</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">query_stats</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">MCP X-Ray (0/6)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">STEP 1 · STUDIO · NIT RAIPUR</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+            Describe the treat. We race both channels.
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Type your headcount, veg split, and curfew count. SquadTreat parses the brief and races Dineout against Food Delivery.
+          </p>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
+          campus-config.ts
+        </span>
+      </section>
+
+      <!-- Unified Hairline-Divided Studio Workspace -->
+      <section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden flex flex-col">
+        <!-- Aligned Side-by-Side Orange Header Band -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 bg-primary text-on-primary border-b border-primary lg:divide-x divide-on-primary/20">
+          <header class="lg:col-span-8 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <label for="treat-prompt" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">
+              Describe the treat
+            </label>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-on-surface">Natural-language brief</span>
+          </header>
+          <header class="lg:col-span-4 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm border-t lg:border-t-0 border-on-primary/20">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">Race manifest</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-secondary">31 MCP tools</span>
+          </header>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+        <!-- Left (8 cols): Treat Brief Form -->
+        <div class="lg:col-span-8 flex flex-col divide-y divide-outline-variant">
+          <!-- Prompt Box + Copilot Chips -->
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <textarea id="treat-prompt" rows="2" class="w-full rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">Biryani for 8 at NIT Raipur, under ₹300 each, table or delivery by 7:30</textarea>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary-tint border border-primary-container text-on-primary-tint font-label text-label-sm">Biryani for 8 · 7:30 PM</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-label text-label-sm">Hostel curfew (6+2)</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-label text-label-sm">+2 veg friends</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-label text-label-sm">cap at ₹300/head</button>
+            </div>
+          </div>
+
+          <!-- Structured Controls Grid -->
+          <div class="p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="headcount" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Headcount</label>
+              <input id="headcount" type="number" value="8" class="rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Veg split</span>
+              <div class="grid grid-cols-8 rounded-md overflow-hidden border border-outline-variant min-h-10">
+                <div class="col-span-5 bg-tertiary text-on-tertiary flex items-center justify-center font-label text-label-sm">5 veg</div>
+                <div class="col-span-3 bg-surface-container text-on-surface flex items-center justify-center font-label text-label-sm">3 non-veg</div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="budget" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Budget per head (₹)</label>
+              <input id="budget" type="number" value="300" class="rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <label for="campus-anchor" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Campus anchor</label>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint">TO VERIFY</span>
+              </div>
+              <select id="campus-anchor" class="rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option selected>NIT Raipur main gate</option>
+                <option>Hostel Block H (Curfew Drop)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-3">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <label for="hostel-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Hostel guests</label>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint">TO VERIFY</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <input id="hostel-count" type="number" value="2" class="w-28 rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Guests who can only get a delivery drop at the campus address.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connected 3-Column Payment Mode Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+            <div class="p-gutter-md bg-primary-tint/70 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-tint">Split via UPI</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Active</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Each member pays a fair share to squadtreat@upi.</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Host pays</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">The host covers the full bill.</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Host covers first ₹1,000</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sets the host cap, then the split recalculates.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (4 cols): Connected Race Manifest Sidebar -->
+        <aside class="lg:col-span-4 bg-surface-container-low/40 p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="rounded-md border border-outline-variant bg-surface-container-lowest overflow-hidden divide-y divide-outline-variant">
+              <div class="p-gutter-md bg-secondary-container/35 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-secondary-container">Swiggy Dineout</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">11 tools</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Best free table slot near NIT Raipur for 8 guests.</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Swiggy Food Delivery</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">20 tools</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cart-only bundle, no paid order is placed.</span>
+              </div>
+              <div class="p-gutter-md bg-primary-tint/60 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-tint">Curfew hybrid</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">6 + 2 split</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Active because hostel guests is 2. Badge amount computed at race time.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Race both channels</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <div class="pt-gutter-xs border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Replay snapshot</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary">ALLOW_LIVE_BOOKING=false</span>
+            </div>
+          </div>
+        </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Unified Product Footer -->
+    <footer class="bg-surface-container-lowest border-t border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-xl py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restaurant</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SquadTreat</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">· NIT Raipur</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant max-w-sm">Swiggy Food for Thought 2.0 prototype · Parallel Dineout vs Food Delivery race with fair UPI splitting.</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container">ALLOW_LIVE_BOOKING=false</span>
+            <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-on-surface text-surface-container-lowest">
+              <span class="material-symbols-outlined text-[16px] text-primary-container" aria-hidden="true">query_stats</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">MCP X-Ray · 0 traces yet</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Treat flow navigation" class="md:col-span-3 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Treat Flow</span>
+          <a href="#studio" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Studio</a>
+          <a href="#battle" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Battle Board</a>
+          <a href="#squad" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Squad Room</a>
+          <a href="#confirm" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Confirm Split</a>
+        </nav>
+
+        <nav aria-label="Campus navigation" class="md:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Campus</span>
+          <a href="#landing" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Overview</a>
+          <a href="#rewards" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Rewards</a>
+          <a href="#partner" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Partner</a>
+        </nav>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Environment</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">31 MCP tools</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">NIT Raipur</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Simulated IDs</span>
+        </div>
+      </div>
+
+      <div class="border-t border-outline-variant bg-surface-container-low/40">
+        <div class="max-w-[1360px] mx-auto px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Replay data is a recorded snapshot of real Raipur MCP responses. Squad verification is simulated.</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">SquadTreat · Replay Vault v1</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

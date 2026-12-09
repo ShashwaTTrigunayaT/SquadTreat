@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import type { TreatRoom } from "@/types/squadtreat";
+
+interface StageStepperProps {
+  room: TreatRoom;
+  activeStep: 1 | 2 | 3 | 4;
+}
+
+export function StageStepper({ room, activeStep }: StageStepperProps) {
+  const steps = [
+    { step: 1 as const, label: "Channel Race", href: `/treat/${room.id}/race`, icon: "bolt" },
+    { step: 2 as const, label: "Battle Board", href: `/treat/${room.id}`, icon: "restaurant" },
+    { step: 3 as const, label: "Squad & Verify", href: `/treat/${room.id}/vote`, icon: "verified_user" },
+    { step: 4 as const, label: "Confirm & Split", href: `/treat/${room.id}/confirm`, icon: "qr_code_2" },
+  ];
+
+  const verifiedCount = room.members.filter((m) => m.isStudentRewardsVerified).length;
+
+  return (
+    <nav
+      aria-label="Treat stages"
+      className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md"
+    >
+      <div className="flex flex-wrap items-center gap-gutter-sm">
+        {steps.map((item, idx) => {
+          const isActive = item.step === activeStep;
+          const isDone = item.step < activeStep;
+          return (
+            <div key={item.step} className="flex items-center gap-gutter-sm">
+              <Link
+                href={item.href}
+                className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full font-label text-label-sm transition-colors ${
+                  isActive
+                    ? "bg-primary text-on-primary shadow-sm"
+                    : isDone
+                      ? "bg-tertiary-container text-on-tertiary-container hover:opacity-90"
+                      : "bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-outline-variant/70"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {isDone ? "check_circle" : item.icon}
+                </span>
+                <span>
+                  {item.step}. {item.label}
+                </span>
+              </Link>
+              {idx < steps.length - 1 && (
+                <span className="hidden sm:inline-block w-4 h-px bg-outline-variant" aria-hidden="true" />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-gutter-sm font-mono text-mono-sm text-on-surface-variant">
+        <span className="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+          {room.brief.occasion} · {room.brief.totalGuests} guests
+        </span>
+        <span className="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container">
+          {verifiedCount}/{room.brief.totalGuests} verified
+        </span>
+      </div>
+    </nav>
+  );
+}

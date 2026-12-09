@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Partner View — SquadTreat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C2410C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FC8019',
+        'on-primary-container': '#111827',
+        'primary-tint': '#FFF7ED',
+        'on-primary-tint': '#C2410C',
+        'secondary': '#5D3FD3',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F3FF',
+        'on-secondary-container': '#4C1D95',
+        'tertiary': '#047857',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#ECFDF5',
+        'on-tertiary-container': '#065F46',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F7F7F8',
+        'on-background': '#111827',
+        'surface': '#F7F7F8',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F4F6',
+        'surface-container': '#E5E7EB',
+        'surface-container-high': '#D1D5DB',
+        'on-surface': '#111827',
+        'on-surface-variant': '#4B5563',
+        'outline': '#6B7280',
+        'outline-variant': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@600;700&amp;family=Geist+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#" class="flex items-center gap-gutter-sm shrink-0">
+            <span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">SquadTreat</span>
+          </a>
+          <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs shrink-0">
+            <a href="#studio" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs">Studio</a>
+            <a href="#rewards" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs">Rewards</a>
+            <a href="#partner" data-design-text-token="label-lg" class="font-label text-label-lg text-primary px-gutter-sm py-gutter-xs rounded-full bg-primary-tint">Partner</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container shrink-0">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">REPLAY (recorded snapshot)</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">query_stats</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">MCP X-Ray · 0 live calls</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Partner View -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">MOCK · BUILT FROM REPLAY DATA · BIRYANI BY KILO, MARINE DRIVE</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+            Group bookings in off-peak slots
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Groups arriving in quieter slots fill empty tables. No live calls are made on this page.
+          </p>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
+          DT-1001 · 7:30 PM
+        </span>
+      </section>
+
+      <!-- Unified Hairline-Divided Partner Console -->
+      <section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden divide-y divide-outline-variant">
+        <header class="px-gutter-lg py-gutter-md bg-primary text-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">Partner capacity &amp; incoming bookings</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary">DT-1001</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-on-surface">MOCK · .mcp-replay-vault.json</span>
+        </header>
+
+        <!-- Band 1: Connected 3-Column KPI Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Group bookings this week</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">MOCK</span>
+            </div>
+            <span data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">12</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-tertiary">+4 vs last week</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Off-peak covers</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">MOCK</span>
+            </div>
+            <span data-design-text-token="display-lg" class="font-display text-display-lg text-tertiary tabular-nums">74</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">68% off-peak table fill</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Average party size</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">MOCK</span>
+            </div>
+            <span data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">6.5</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Range: 4–8 guests</span>
+          </div>
+        </div>
+
+        <!-- Band 2: Off-peak Slot Fill Capacity Timeline -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Off-peak slot fill</h2>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">MOCK · DT-1001 SCHEDULE</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
+                <span class="w-2 h-2 rounded-full bg-tertiary"></span>Off-peak
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
+                <span class="w-2 h-2 rounded-full bg-secondary"></span>Quiet
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>DT-1001 slot
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
+                <span class="w-2 h-2 rounded-full bg-outline"></span>Peak
+              </span>
+            </div>
+          </header>
+
+          <div class="rounded-md border border-outline-variant overflow-hidden grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+            <!-- 5:00 Off-peak 3/4 -->
+            <div class="p-gutter-sm bg-tertiary-container/25 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">5:00</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-tertiary" style="width: 75%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">3/4 tbl</span>
+            </div>
+
+            <!-- 5:30 Off-peak 4/4 -->
+            <div class="p-gutter-sm bg-tertiary-container/35 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">5:30</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-tertiary"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">4/4 tbl</span>
+            </div>
+
+            <!-- 6:00 Peak -->
+            <div class="p-gutter-sm bg-surface-container-low/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6:00</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-outline"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Peak</span>
+            </div>
+
+            <!-- 6:30 Peak -->
+            <div class="p-gutter-sm bg-surface-container-low/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6:30</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-outline"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Peak</span>
+            </div>
+
+            <!-- 7:00 Peak -->
+            <div class="p-gutter-sm bg-surface-container-low/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">7:00</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-outline"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Peak</span>
+            </div>
+
+            <!-- 7:30 DT-1001 Slot -->
+            <div class="p-gutter-sm bg-primary-tint flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">7:30</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-primary"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">DT-1001</span>
+            </div>
+
+            <!-- 8:00 Peak -->
+            <div class="p-gutter-sm bg-surface-container-low/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">8:00</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-outline"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Peak</span>
+            </div>
+
+            <!-- 8:30 Peak -->
+            <div class="p-gutter-sm bg-surface-container-low/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">8:30</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full w-full rounded-full bg-outline"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Peak</span>
+            </div>
+
+            <!-- 9:00 Quiet 2/4 -->
+            <div class="p-gutter-sm bg-secondary-container/40 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">9:00</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-secondary" style="width: 50%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">2/4 tbl</span>
+            </div>
+
+            <!-- 9:30 Off-peak 3/4 -->
+            <div class="p-gutter-sm bg-tertiary-container/25 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">9:30</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-tertiary" style="width: 75%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">3/4 tbl</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Band 3: Connected Split-Pane (Incoming Bookings Table | Partner Note) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+          <div class="lg:col-span-8 p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Incoming group bookings</h2>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">MOCK</span>
+            </header>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant">
+                    <th data-design-text-token="label-sm" class="py-gutter-sm font-label text-label-sm text-on-surface-variant">PARTY</th>
+                    <th data-design-text-token="label-sm" class="py-gutter-sm font-label text-label-sm text-on-surface-variant">SLOT</th>
+                    <th data-design-text-token="label-sm" class="py-gutter-sm font-label text-label-sm text-on-surface-variant">CHANNEL</th>
+                    <th data-design-text-token="label-sm" class="py-gutter-sm font-label text-label-sm text-on-surface-variant">DIET MIX</th>
+                    <th data-design-text-token="label-sm" class="py-gutter-sm font-label text-label-sm text-on-surface-variant text-right">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td data-design-text-token="body-md" class="py-gutter-sm font-body text-body-md text-on-surface">8 guests</td>
+                    <td data-design-text-token="mono-sm" class="py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">5:30 PM</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-tertiary">Dineout</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-on-surface-variant">5 veg · 3 non-veg</td>
+                    <td class="py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container">Confirmed</span></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="body-md" class="py-gutter-sm font-body text-body-md text-on-surface">6 guests</td>
+                    <td data-design-text-token="mono-sm" class="py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">9:30 PM</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-tertiary">Dineout</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-on-surface-variant">6 veg</td>
+                    <td class="py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container">Confirmed</span></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="body-md" class="py-gutter-sm font-body text-body-md text-on-surface">4 guests</td>
+                    <td data-design-text-token="mono-sm" class="py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">5:00 PM</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-secondary">Food</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-on-surface-variant">2 veg · 2 non-veg</td>
+                    <td class="py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container">Pending</span></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="body-md" class="py-gutter-sm font-body text-body-md text-on-surface">8 guests</td>
+                    <td data-design-text-token="mono-sm" class="py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums">9:00 PM</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-tertiary">Dineout</td>
+                    <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-on-surface-variant">3 veg · 5 non-veg</td>
+                    <td class="py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container">Pending</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 p-gutter-lg bg-surface-container-low/40 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Partner note</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Group bookings fill quiet slots that would otherwise sit empty. All figures on this page are illustrative mock data built from replay snapshots.
+              </p>
+            </div>
+            <div class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-outline-variant">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Booking guard</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary">ALLOW_LIVE_BOOKING=false</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Source</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">.mcp-replay-vault.json</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Unified Product Footer -->
+    <footer class="bg-surface-container-lowest border-t border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-xl py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restaurant</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SquadTreat</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">· NIT Raipur</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant max-w-sm">Swiggy Food for Thought 2.0 prototype · Parallel Dineout vs Food Delivery race with fair UPI splitting.</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container">ALLOW_LIVE_BOOKING=false</span>
+            <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-on-surface text-surface-container-lowest">
+              <span class="material-symbols-outlined text-[16px] text-primary-container" aria-hidden="true">query_stats</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">MCP X-Ray · 0 live calls</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Treat flow navigation" class="md:col-span-3 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Treat Flow</span>
+          <a href="#studio" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Studio</a>
+          <a href="#battle" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Battle Board</a>
+          <a href="#squad" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Squad Room</a>
+          <a href="#confirm" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Confirm Split</a>
+        </nav>
+
+        <nav aria-label="Campus navigation" class="md:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Campus</span>
+          <a href="#landing" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Overview</a>
+          <a href="#rewards" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Rewards</a>
+          <a href="#partner" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Partner</a>
+        </nav>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline uppercase tracking-wider mb-gutter-xs">Environment</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">31 MCP tools</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">NIT Raipur</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Simulated IDs</span>
+        </div>
+      </div>
+
+      <div class="border-t border-outline-variant bg-surface-container-low/40">
+        <div class="max-w-[1360px] mx-auto px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Mock partner view built from replay snapshots.</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">SquadTreat · Replay Vault v1</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

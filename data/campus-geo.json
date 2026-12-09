@@ -1,0 +1,12 @@
+[
+  { "id": "gate1", "name": "NIT Raipur Gate 1", "kind": "gate", "lat": 21.2497, "lng": 81.6050, "populationShare": 0.100 },
+  { "id": "sirpur", "name": "Sirpur Hostel (Block A)", "kind": "hostel", "lat": 21.2516, "lng": 81.6068, "populationShare": 0.140 },
+  { "id": "mainpat", "name": "Mainpat Hostel (Block B)", "kind": "hostel", "lat": 21.2522, "lng": 81.6079, "populationShare": 0.134 },
+  { "id": "malhar", "name": "Malhar Hostel (Block D)", "kind": "hostel", "lat": 21.2485, "lng": 81.6032, "populationShare": 0.134 },
+  { "id": "chitrakot", "name": "Chitrakot Hostel (Block C)", "kind": "hostel", "lat": 21.2510, "lng": 81.6086, "populationShare": 0.124 },
+  { "id": "tirathgarh", "name": "Tirathgarh Hostel (Block F)", "kind": "hostel", "lat": 21.2470, "lng": 81.6042, "populationShare": 0.096 },
+  { "id": "kotumsar", "name": "Kotumsar Hostel (Block E)", "kind": "hostel", "lat": 21.2476, "lng": 81.6024, "populationShare": 0.090 },
+  { "id": "kota", "name": "Kota", "kind": "pg", "lat": 21.2540, "lng": 81.5995, "populationShare": 0.084 },
+  { "id": "girls_hostels", "name": "Mahanadi, Indravati & PG Hostels", "kind": "hostel", "lat": 21.2504, "lng": 81.6036, "populationShare": 0.060 },
+  { "id": "samta", "name": "Samta Colony", "kind": "pg", "lat": 21.2455, "lng": 81.6115, "populationShare": 0.038 }
+]

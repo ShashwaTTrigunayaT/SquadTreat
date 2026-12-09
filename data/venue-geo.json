@@ -1,0 +1,13 @@
+[
+  { "name": "Barbeque Nation", "lat": 21.2415, "lng": 81.6330, "locality": "Telibandha" },
+  { "name": "Saffron Greens", "lat": 21.2560, "lng": 81.6290, "locality": "Civil Lines" },
+  { "name": "The Courtyard", "lat": 21.2480, "lng": 81.6180, "locality": "Pandri" },
+  { "name": "Biryani Junction", "lat": 21.2430, "lng": 81.6250, "locality": "Devendra Nagar" },
+  { "name": "Biryani Bhavan", "lat": 21.2440, "lng": 81.6260, "locality": "Devendra Nagar" },
+  { "name": "Tandoori Nights", "lat": 21.2465, "lng": 81.6095, "locality": "Samta Colony" },
+  { "name": "Hotel Babylon", "lat": 21.2490, "lng": 81.6145, "locality": "GE Road" },
+  { "name": "Spice Route", "lat": 21.2535, "lng": 81.5985, "locality": "Kota Chowk" },
+  { "name": "Punjabi Dhaba", "lat": 21.2482, "lng": 81.6110, "locality": "GE Road" },
+  { "name": "Campus Canteen Express", "lat": 21.2518, "lng": 81.6015, "locality": "Kota Chowk" },
+  { "name": "Madras Cafe", "lat": 21.2545, "lng": 81.6315, "locality": "Civil Lines" }
+]
