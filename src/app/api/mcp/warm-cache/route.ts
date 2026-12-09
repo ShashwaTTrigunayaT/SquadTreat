@@ -29,6 +29,10 @@ const DINEOUT_QUERIES = [
   "cafe",
 ];
 
+export async function GET() {
+  return POST();
+}
+
 export async function POST() {
   if (isReplayMode()) {
     return NextResponse.json(

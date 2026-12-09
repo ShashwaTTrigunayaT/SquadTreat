@@ -5,6 +5,7 @@ import { DemoDirectorBand } from "@/components/DemoDirectorBand";
 import { McpXRayDrawer } from "@/components/McpXRayDrawer";
 import { ShellFooter } from "@/components/shell/ShellFooter";
 import { ShellHeader } from "@/components/shell/ShellHeader";
+import { MobileBottomNav } from "@/components/shell/MobileBottomNav";
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
@@ -18,12 +19,13 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     );
   }
   return (
-    <>
+    <div className="min-h-screen flex flex-col overflow-x-hidden pb-16 md:pb-0">
       <ShellHeader />
-      {children}
+      <main className="flex-1 min-w-0">{children}</main>
       <DemoDirectorBand />
       <ShellFooter />
+      <MobileBottomNav />
       <McpXRayDrawer />
-    </>
+    </div>
   );
 }
